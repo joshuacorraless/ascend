@@ -8,6 +8,7 @@ import { getRepositories } from '@/lib/repositories';
 import { newEntity } from '@/lib/factories';
 import { nowIso } from '@/lib/ids';
 import { sumWater } from '@/lib/domain';
+import { PALETTE } from '@/lib/palette';
 import { formatVolume, round, volumeToMl } from '@/lib/units';
 import { parseDecimalInput } from '@/lib/numberInput';
 import type { DateKey } from '@/lib/datetime';
@@ -72,7 +73,7 @@ export function WaterQuickAddModal({
           <p className="eyebrow mt-1.5">
             de {formatVolume(target, settings.volumeUnit)} · {Math.round(percent)}%
           </p>
-          <ProgressBar percent={percent} color="#0A84FF" className="mt-4" />
+          <ProgressBar percent={percent} color={PALETTE.water} className="mt-4" />
         </div>
 
         <div className="grid grid-cols-3 gap-2">

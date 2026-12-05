@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PALETTE } from '@/lib/palette';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -53,8 +54,7 @@ export function BodyWeightScreen() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Composición"
-        title="Peso corporal"
+        title="Peso"
         right={
           <button
             className="btn-primary !min-h-0 px-3.5 py-2 text-sm"
@@ -68,7 +68,7 @@ export function BodyWeightScreen() {
       {list.length === 0 ? (
         <EmptyState
           title="Sin registros de peso"
-          description="Registra tu peso para ver tu tendencia y la media móvil de 7 días."
+          description="Tu tendencia y la media de 7 días aparecen con el primer registro."
           action={
             <button className="btn-primary" onClick={() => setAddOpen(true)}>
               Registrar peso
@@ -113,7 +113,7 @@ export function BodyWeightScreen() {
                 <h2 className="text-base font-semibold text-ink">Evolución</h2>
                 <div className="flex items-center gap-3 text-xs text-ink-muted">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-macro-fat" /> Peso
+                    <span className="h-2 w-2 rounded-full bg-brand-500" /> Peso
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="h-px w-3 bg-ink-faint" /> Media 7d
@@ -126,8 +126,8 @@ export function BodyWeightScreen() {
                 xFormatter={formatKeyShort}
                 unit={` ${unit}`}
                 lines={[
-                  { key: 'peso', name: 'Peso', color: '#0A84FF' },
-                  { key: 'media', name: 'Media 7d', color: '#8E8E93', dashed: true },
+                  { key: 'peso', name: 'Peso', color: PALETTE.accent },
+                  { key: 'media', name: 'Media 7d', color: PALETTE.neutral, dashed: true },
                 ]}
               />
             </section>

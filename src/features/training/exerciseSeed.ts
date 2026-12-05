@@ -1,5 +1,6 @@
 import { newEntity } from '@/lib/factories';
 import type { Equipment, Exercise, ExerciseType, MuscleGroup, TrackingType } from '@/lib/schema';
+import type { ExerciseRepository } from '@/lib/repositories';
 
 interface SeedDef {
   name: string;
@@ -140,4 +141,28 @@ export function buildSeedExercises(): Exercise[] {
       archived: false,
     }),
   );
+}
+
+const normalizeName = (name: string) =>
+  name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+
+let catalogSync: Promise<void> | undefined;
+
+/**
+ * Agrega a la biblioteca los ejercicios del catálogo que aún no existen (por nombre).
+ * Se ejecuta una vez por sesión; los archivados cuentan como existentes y no reaparecen.
+ */
+export function ensureSeedExercises(repos: ExerciseRepository): Promise<void> {
+  catalogSync ??= (async () => {
+    const existing = new Set(
+      (await repos.list({ includeArchived: true })).map((e) => normalizeName(e.name)),
+    );
+    const missing = buildSeedExercises().filter((e) => !existing.has(normalizeName(e.name)));
+    if (missing.length) await repos.bulkPut(missing);
+  })();
+  return catalogSync;
 }

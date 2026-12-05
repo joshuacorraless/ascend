@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { AscendDatabase } from './database';
 
 describe('AscendDatabase', () => {
-  it('abre en la versión 1 y expone todas las tablas esperadas', async () => {
+  it('abre en la versión 2 y expone todas las tablas esperadas', async () => {
     const db = new AscendDatabase();
     await db.open();
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     const names = db.tables.map((t) => t.name);
     for (const expected of [
       'settings',
@@ -22,6 +22,7 @@ describe('AscendDatabase', () => {
       'exerciseLogs',
       'setLogs',
       'bodyWeightEntries',
+      'sleepEntries',
     ]) {
       expect(names).toContain(expected);
     }

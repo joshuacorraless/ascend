@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newEntity } from '@/lib/factories';
 import { personalRecords, totalVolume } from '@/lib/domain';
 import type { SetLog, WorkoutSession } from '@/lib/schema';
-import { selectExerciseProgress } from './progressData';
+import { overloadSummary, selectExerciseProgress } from './progressData';
 
 const session = (
   id: string,
@@ -68,5 +68,40 @@ describe('exercise progress scope', () => {
     expect(result.sessionDates.size).toBe(0);
     expect(result.sessionStarts.size).toBe(0);
     expect(totalVolume(result.sets)).toBe(0);
+  });
+});
+
+describe('overloadSummary', () => {
+  const summary = (sessionId: string, estOneRm: number, reps: number[] = [8]) => ({
+    sessionId,
+    date: sessionId,
+    sets: reps.map((r) => set(sessionId, estOneRm ? 60 : 0, { reps: r })),
+    maxWeightKg: 60,
+    totalReps: reps.reduce((a, b) => a + b, 0),
+    workingSets: reps.length,
+    volume: 0,
+    estOneRm,
+  });
+
+  it('compara la última sesión con la anterior y con la primera', () => {
+    const result = overloadSummary([summary('c', 110), summary('b', 100), summary('a', 100)])!;
+    expect(result.metric).toBe('oneRm');
+    expect(result.series).toEqual([100, 100, 110]);
+    expect(result.change).toBeCloseTo(0.1);
+    expect(result.trend).toBe('up');
+  });
+
+  it('usa repeticiones cuando el ejercicio es con peso corporal', () => {
+    const result = overloadSummary([summary('b', 0, [10, 12]), summary('a', 0, [12, 9])])!;
+    expect(result.metric).toBe('reps');
+    expect(result.series).toEqual([12, 12]);
+    expect(result.trend).toBe('same');
+  });
+
+  it('no inventa tendencia con una sola sesión', () => {
+    const result = overloadSummary([summary('a', 90)])!;
+    expect(result.change).toBeUndefined();
+    expect(result.trend).toBeUndefined();
+    expect(overloadSummary([])).toBeUndefined();
   });
 });

@@ -13,6 +13,7 @@ import type {
   Repositories,
   RoutineRepository,
   SettingsRepository,
+  SleepRepository,
   StorageRepository,
   SupplementLogRepository,
   SupplementRepository,
@@ -257,6 +258,19 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
     latest: () => db.bodyWeightEntries.orderBy('localDate').last(),
   };
 
+  const sleep: SleepRepository = {
+    list: () => db.sleepEntries.orderBy('localDate').toArray(),
+    listRange: (from, to) =>
+      db.sleepEntries.where('localDate').between(from, to, true, true).sortBy('localDate'),
+    getByDate: (date) => db.sleepEntries.where('localDate').equals(date).first(),
+    put: async (e) => {
+      await db.sleepEntries.put(e);
+    },
+    remove: async (id) => {
+      await db.sleepEntries.delete(id);
+    },
+  };
+
   const storage: StorageRepository = {
     async exportAll() {
       const [
@@ -274,6 +288,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
         exerciseLogs,
         setLogs,
         bodyWeightEntries,
+        sleepEntries,
       ] = await Promise.all([
         db.settings.get('singleton'),
         db.goals.toArray(),
@@ -289,6 +304,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
         db.exerciseLogs.toArray(),
         db.setLogs.toArray(),
         db.bodyWeightEntries.toArray(),
+        db.sleepEntries.toArray(),
       ]);
       const envelope: BackupEnvelope = {
         app: 'ascend',
@@ -309,6 +325,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
           exerciseLogs,
           setLogs,
           bodyWeightEntries,
+          sleepEntries,
         },
       };
       return envelope;
@@ -333,6 +350,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
           db.exerciseLogs,
           db.setLogs,
           db.bodyWeightEntries,
+          db.sleepEntries,
         ],
         async () => {
           await Promise.all([
@@ -350,6 +368,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
             db.exerciseLogs.clear(),
             db.setLogs.clear(),
             db.bodyWeightEntries.clear(),
+            db.sleepEntries.clear(),
           ]);
           if (d.settings) await db.settings.put(d.settings);
           await Promise.all([
@@ -366,6 +385,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
             db.exerciseLogs.bulkPut(d.exerciseLogs),
             db.setLogs.bulkPut(d.setLogs),
             db.bodyWeightEntries.bulkPut(d.bodyWeightEntries),
+            db.sleepEntries.bulkPut(d.sleepEntries),
           ]);
         },
       );
@@ -389,6 +409,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
           db.exerciseLogs,
           db.setLogs,
           db.bodyWeightEntries,
+          db.sleepEntries,
         ],
         async () => {
           await Promise.all([
@@ -406,6 +427,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
             db.exerciseLogs.clear(),
             db.setLogs.clear(),
             db.bodyWeightEntries.clear(),
+            db.sleepEntries.clear(),
           ]);
         },
       );
@@ -424,6 +446,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
         routinesC,
         sessionsC,
         bodyWeightC,
+        sleepC,
       ] = await Promise.all([
         db.goals.count(),
         db.foods.count(),
@@ -436,6 +459,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
         db.routines.count(),
         db.sessions.count(),
         db.bodyWeightEntries.count(),
+        db.sleepEntries.count(),
       ]);
       return {
         goals: goalsC,
@@ -449,6 +473,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
         routines: routinesC,
         sessions: sessionsC,
         bodyWeightEntries: bodyWeightC,
+        sleepEntries: sleepC,
       };
     },
 
@@ -476,6 +501,7 @@ export function createDexieRepositories(db: AscendDatabase): Repositories {
     routines,
     workout,
     bodyWeight,
+    sleep,
     storage,
   };
 }

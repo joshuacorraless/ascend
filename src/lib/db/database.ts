@@ -8,6 +8,7 @@ import type {
   NutritionGoal,
   Recipe,
   SetLog,
+  SleepEntry,
   Supplement,
   SupplementLog,
   UserSettings,
@@ -36,6 +37,7 @@ export class AscendDatabase extends Dexie {
   exerciseLogs!: Table<ExerciseLog, string>;
   setLogs!: Table<SetLog, string>;
   bodyWeightEntries!: Table<BodyWeightEntry, string>;
+  sleepEntries!: Table<SleepEntry, string>;
 
   constructor() {
     super('ascend');
@@ -55,6 +57,10 @@ export class AscendDatabase extends Dexie {
       exerciseLogs: 'id, sessionId, exerciseId',
       setLogs: 'id, sessionId, exerciseLogId, exerciseId',
       bodyWeightEntries: 'id, localDate',
+    });
+
+    this.version(2).stores({
+      sleepEntries: 'id, localDate',
     });
   }
 }

@@ -1,5 +1,5 @@
-/* Equivalente autohospedado de SF Pro para dispositivos que no son Apple (funciona offline). */
-@import '@fontsource-variable/inter/index.css';
+/* Equivalente autohospedado de SF Pro fuera de Apple; el eje opsz imita el cambio Text/Display. */
+@import '@fontsource-variable/inter/opsz.css';
 
 @tailwind base;
 @tailwind components;
@@ -8,7 +8,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    accent-color: #0a84ff;
+    accent-color: #a6f23a;
   }
 
   html,
@@ -23,6 +23,7 @@
       'liga' 1,
       'calt' 1;
     text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
   }
@@ -34,7 +35,7 @@
   }
 
   ::selection {
-    @apply bg-brand-500/40 text-ink;
+    @apply bg-brand-500/30 text-ink;
   }
 
   :focus-visible {
@@ -84,7 +85,7 @@
 
   /* Etiquetas */
   .eyebrow {
-    @apply text-xs font-medium uppercase tracking-[0.04em] text-ink-muted;
+    @apply text-[0.8125rem] font-semibold uppercase leading-4 tracking-[0.02em] text-ink-muted;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink-muted;
@@ -109,7 +110,7 @@
       disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-primary {
-    @apply btn bg-brand-700 text-white hover:bg-[#0077ED];
+    @apply btn bg-brand-500 text-black hover:bg-brand-700;
   }
   .btn-secondary {
     @apply btn bg-[rgb(118_118_128/0.24)] text-ink hover:bg-[rgb(118_118_128/0.32)];
@@ -161,28 +162,5 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-}
-
-/* Las tarjetas aparecen al entrar en pantalla, como en apple.com. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .card,
-    .card-flush {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }

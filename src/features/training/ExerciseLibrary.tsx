@@ -1,22 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { ActionButton } from '@/components/ui/ActionButton';
 import { ExerciseFormModal } from './ExerciseFormModal';
-import { EQUIPMENT_LABELS, MUSCLE_LABELS } from './constants';
-import { buildSeedExercises } from './exerciseSeed';
-import { useToast } from '@/app/providers/toast';
+import { EQUIPMENT_LABELS, MUSCLE_LABELS, MUSCLE_ORDER } from './constants';
+import { ensureSeedExercises } from './exerciseSeed';
 import { getRepositories } from '@/lib/repositories';
 import { cn } from '@/lib/cn';
 import type { Exercise } from '@/lib/schema';
 
+// Biblioteca completa: tus ejercicios más el catálogo base, agrupados por músculo principal.
 export function ExerciseLibrary() {
   const repos = getRepositories();
-  const { success } = useToast();
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
   const [edit, setEdit] = useState<Exercise | null>(null);
+
+  useEffect(() => {
+    void ensureSeedExercises(repos.exercises);
+  }, [repos.exercises]);
 
   const exercises = useLiveQuery(
     () => repos.exercises.list({ includeArchived: showArchived }),
@@ -31,72 +32,71 @@ export function ExerciseLibrary() {
       e.name.toLowerCase().includes(term) ||
       MUSCLE_LABELS[e.primaryMuscle].toLowerCase().includes(term),
   );
-
-  const loadSeed = async () => {
-    await repos.exercises.bulkPut(buildSeedExercises());
-    success('Ejercicios de ejemplo añadidos. Edítalos a tu gusto.');
-  };
+  const groups = MUSCLE_ORDER.map((muscle) => ({
+    muscle,
+    items: filtered.filter((e) => e.primaryMuscle === muscle),
+  })).filter((g) => g.items.length > 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <input
         className="input"
-        placeholder="Buscar ejercicio…"
+        placeholder="Buscar"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
       <div className="flex items-center justify-between">
-        <button
-          className="btn-primary !min-h-0 px-3.5 py-2 text-sm"
-          onClick={() => setCreating(true)}
-        >
-          Nuevo
-        </button>
-        <label className="flex items-center gap-2 text-xs text-ink-muted">
-          <input
-            type="checkbox"
-            className="accent-ink"
-            checked={showArchived}
-            onChange={(e) => setShowArchived(e.target.checked)}
-          />
-          Ver archivados
-        </label>
+        <p className="nums text-sm text-ink-muted">{filtered.length} ejercicios</p>
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2 text-sm text-ink-muted">
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={showArchived}
+              onChange={(e) => setShowArchived(e.target.checked)}
+            />
+            Archivados
+          </label>
+          <button
+            className="text-base font-medium text-brand-500"
+            onClick={() => setCreating(true)}
+          >
+            Nuevo
+          </button>
+        </div>
       </div>
 
-      {(exercises ?? []).length === 0 ? (
-        <EmptyState
-          title="Sin ejercicios"
-          description="Crea los tuyos o empieza con un set de ejercicios comunes (luego puedes editarlos)."
-          action={
-            <button className="btn-secondary" onClick={loadSeed}>
-              Cargar ejercicios de ejemplo
-            </button>
-          }
-        />
-      ) : filtered.length === 0 ? (
+      {groups.length === 0 ? (
         <p className="py-8 text-center text-sm text-ink-muted">Sin resultados.</p>
       ) : (
-        <ul className="space-y-2.5">
-          {filtered.map((e) => (
-            <li key={e.id} className={cn('card !p-4', e.archived && 'opacity-60')}>
-              <p className="font-semibold leading-snug text-ink">{e.name}</p>
-              {e.description && (
-                <p className="mt-0.5 text-sm leading-snug text-ink-soft">{e.description}</p>
-              )}
-              <p className="mt-1 text-xs text-ink-muted">
-                {MUSCLE_LABELS[e.primaryMuscle]} · {EQUIPMENT_LABELS[e.equipment]}
-                {e.unilateral ? ' · unilateral' : ''}
-              </p>
-              <div className="mt-3 flex justify-end gap-2 border-t border-line pt-3">
-                <ActionButton onClick={() => setEdit(e)}>Editar</ActionButton>
-                <ActionButton onClick={() => repos.exercises.setArchived(e.id, !e.archived)}>
-                  {e.archived ? 'Restaurar' : 'Archivar'}
-                </ActionButton>
-              </div>
-            </li>
-          ))}
-        </ul>
+        groups.map(({ muscle, items }) => (
+          <section key={muscle} className="space-y-2">
+            <h3 className="eyebrow px-1">{MUSCLE_LABELS[muscle]}</h3>
+            <ul className="card-flush divide-y divide-line">
+              {items.map((e) => (
+                <li key={e.id} className={cn('flex items-center', e.archived && 'opacity-50')}>
+                  <button
+                    className="min-w-0 flex-1 px-5 py-3 text-left transition active:bg-white/[0.04]"
+                    onClick={() => setEdit(e)}
+                  >
+                    <p className="text-base leading-snug text-ink">{e.name}</p>
+                    <p className="text-sm text-ink-muted">
+                      {EQUIPMENT_LABELS[e.equipment]}
+                      {e.unilateral ? ' · unilateral' : ''}
+                    </p>
+                  </button>
+                  <button
+                    className="shrink-0 px-5 py-3 text-sm text-ink-faint transition hover:text-ink"
+                    onClick={() => repos.exercises.setArchived(e.id, !e.archived)}
+                  >
+                    {e.archived ? 'Restaurar' : 'Archivar'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <ExerciseFormModal open={creating} onClose={() => setCreating(false)} />

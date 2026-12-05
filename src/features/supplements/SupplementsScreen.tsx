@@ -53,7 +53,6 @@ export function SupplementsScreen() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Rutina diaria"
         title="Suplementos"
         right={
           <button
@@ -87,7 +86,7 @@ export function SupplementsScreen() {
                     )}
                     aria-hidden
                   >
-                    {completed && <span className="h-2 w-2 rounded-full bg-white" />}
+                    {completed && <span className="h-2 w-2 rounded-full bg-black" />}
                   </span>
                   <span className="flex-1">
                     <span
@@ -125,7 +124,7 @@ export function SupplementsScreen() {
                       d.scheduled === 0
                         ? 'border border-line text-ink-faint'
                         : ratio >= 1
-                          ? 'bg-brand-500 text-white'
+                          ? 'bg-brand-500 text-black'
                           : ratio > 0
                             ? 'bg-brand-500/30 text-ink'
                             : 'bg-inset text-ink-muted',
@@ -158,10 +157,7 @@ export function SupplementsScreen() {
           </label>
         </div>
         {(supplements ?? []).length === 0 ? (
-          <EmptyState
-            title="Sin suplementos"
-            description="Crea tu primer suplemento para verlo en tu checklist diario."
-          />
+          <EmptyState title="Sin suplementos" description="Agrega uno para marcarlo cada día." />
         ) : (
           <ul className="space-y-2.5">
             {(supplements ?? []).map((s) => (

@@ -15,6 +15,11 @@ export function AppShell() {
   const { pathname } = useLocation();
   return (
     <div className="app-canvas min-h-dvh">
+      {/* Fondo bajo la barra de estado de iOS: el contenido no se cruza con la hora al desplazarse. */}
+      <div
+        aria-hidden
+        className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-black/80 backdrop-blur-xl"
+      />
       <main className="mx-auto w-full max-w-2xl px-5 pb-28 pt-safe">
         <div key={pathname} className="animate-page">
           <Suspense fallback={<RouteFallback />}>

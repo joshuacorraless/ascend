@@ -124,33 +124,20 @@ export function RoutineList() {
         </button>
       )}
 
-      <button
-        onClick={() => setImporting(true)}
-        className="card flex w-full items-center justify-between gap-4 text-left transition hover:border-brand-400"
-      >
-        <div>
-          <p className="eyebrow text-brand-600">Tu plan, listo para entrenar</p>
-          <p className="mt-1 font-semibold">Importar una rutina</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            PDF, foto o texto. Revisá los días, ejercicios y series antes de guardar.
-          </p>
-        </div>
-        <span aria-hidden className="text-2xl text-brand-600">
-          ↗
-        </span>
-      </button>
-
-      <div className="flex items-center justify-between">
-        <button
-          className="btn-primary !min-h-0 px-3.5 py-2 text-sm"
-          onClick={() => setCreating(true)}
-        >
+      <div className="grid grid-cols-2 gap-2">
+        <button className="btn-primary" onClick={() => setCreating(true)}>
           Nueva rutina
         </button>
-        <label className="flex items-center gap-2 text-xs text-ink-muted">
+        <button className="btn-secondary" onClick={() => setImporting(true)}>
+          Importar
+        </button>
+      </div>
+
+      <div className="flex justify-end">
+        <label className="flex items-center gap-2 text-sm text-ink-muted">
           <input
             type="checkbox"
-            className="accent-ink"
+            className="h-4 w-4"
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
           />
@@ -161,7 +148,7 @@ export function RoutineList() {
       {(routines ?? []).length === 0 ? (
         <EmptyState
           title="Sin rutinas"
-          description="Crea tu primera rutina (Push, Pull, Pierna…)."
+          description="Crea una o importa tu plan desde un PDF, una foto o texto."
         />
       ) : (
         <ul className="space-y-2.5">
@@ -170,12 +157,6 @@ export function RoutineList() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-start gap-2">
-                    {r.active && !r.archived && (
-                      <span
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"
-                        aria-hidden
-                      />
-                    )}
                     <p className="font-semibold leading-snug text-ink">{r.name}</p>
                     {r.active && !r.archived && r.daysOfWeek.includes(todayWeekday) && (
                       <span className="shrink-0 rounded-full bg-brand-500/20 px-2 py-0.5 text-xs font-semibold text-brand-600">

@@ -3,6 +3,7 @@ import { SCHEMA_VERSION, isoSchema } from './common';
 import { userSettingsSchema } from './settings';
 import { foodSchema, mealEntrySchema, nutritionGoalSchema, recipeSchema } from './nutrition';
 import { waterEntrySchema } from './water';
+import { sleepEntrySchema } from './sleep';
 import { supplementLogSchema, supplementSchema } from './supplement';
 import {
   exerciseLogSchema,
@@ -29,6 +30,8 @@ export const backupDataSchema = z.object({
   exerciseLogs: z.array(exerciseLogSchema),
   setLogs: z.array(setLogSchema),
   bodyWeightEntries: z.array(bodyWeightEntrySchema),
+  // Respaldos anteriores al registro de sueño no traen esta tabla.
+  sleepEntries: z.array(sleepEntrySchema).default([]),
 });
 export type BackupData = z.infer<typeof backupDataSchema>;
 
@@ -56,6 +59,7 @@ export const BACKUP_TABLE_KEYS = [
   'exerciseLogs',
   'setLogs',
   'bodyWeightEntries',
+  'sleepEntries',
 ] as const;
 
 export const CURRENT_SCHEMA_VERSION = SCHEMA_VERSION;

@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { SimpleLineChart } from '@/components/ui/SimpleLineChart';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Caret } from '@/components/ui/Caret';
+import { BackButton } from '@/components/ui/BackButton';
 import { useExerciseProgress } from './useExerciseProgress';
 import { useSettings } from '@/app/providers/settings';
 import { useToday } from '@/app/hooks/useToday';
 import { getRepositories } from '@/lib/repositories';
 import { addDaysToKey, formatKeyRelative, formatKeyShort, localTime } from '@/lib/datetime';
 import { formatWeight } from '@/lib/units';
+import { exerciseSessionSummaries } from '@/lib/domain';
+import { changeColor, formatChange, overloadSummary, type OverloadSummary } from './progressData';
 import {
   buildSetSessions,
   compareSessionSets,
@@ -20,17 +22,17 @@ import {
 } from './setPerformance';
 import type { SetLog, WeightUnit } from '@/lib/schema';
 
-const COLORS = ['#30D158', '#0A84FF', '#FFD60A', '#FF9F0A', '#FF375F', '#64D2FF'];
+const COLORS = ['#A6F23A', '#64D2FF', '#FFD60A', '#FF9F0A', '#FA114F', '#1EEAEF'];
 const RANGES = [
   { value: '28', label: '4 sem' },
   { value: '84', label: '12 sem' },
   { value: 'all', label: 'Todo' },
 ] as const;
 const CHANGES: Record<SetChange, { label: string; style: string }> = {
-  progress: { label: '↑ Avance', style: 'text-brand-500' },
-  regress: { label: '↓ Retroceso', style: 'text-danger-400' },
-  same: { label: '= Igual', style: 'text-ink-muted' },
-  mixed: { label: '↕ Mixto', style: 'text-macro-carbs' },
+  progress: { label: 'Avance', style: 'text-brand-500' },
+  regress: { label: 'Retroceso', style: 'text-danger-400' },
+  same: { label: 'Igual', style: 'text-ink-muted' },
+  mixed: { label: 'Mixto', style: 'text-macro-carbs' },
   harder: { label: 'Más esfuerzo', style: 'text-macro-carbs' },
   new: { label: 'Nueva', style: 'text-ink-muted' },
   missing: { label: 'Sin registro', style: 'text-ink-muted' },
@@ -39,7 +41,6 @@ const CHANGES: Record<SetChange, { label: string; style: string }> = {
 
 export function ExerciseDetailScreen() {
   const { exerciseId = '', routineId } = useParams();
-  const navigate = useNavigate();
   const { settings } = useSettings();
   const { dateKey } = useToday();
   const unit = settings.weightUnit;
@@ -74,6 +75,20 @@ export function ExerciseDetailScreen() {
     selectedSet === 'all'
       ? chart.numbers
       : chart.numbers.filter((number) => number === selectedSet);
+  const overload = useMemo(
+    () =>
+      progress
+        ? overloadSummary(
+            exerciseSessionSummaries(
+              progress.sets,
+              progress.sessionDates,
+              settings.oneRmFormula,
+              progress.sessionStarts,
+            ),
+          )
+        : undefined,
+    [progress, settings.oneRmFormula],
+  );
   const latest = sessions.at(-1);
   const previous = sessions.at(-2);
   const sessionLabel = (id: string) => {
@@ -85,29 +100,26 @@ export function ExerciseDetailScreen() {
 
   return (
     <div className="space-y-5">
-      <button
-        onClick={() => navigate(routineId ? `/progreso/rutina/${routineId}` : '/progreso')}
-        className="mt-1 flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink"
-      >
-        <Caret dir="left" /> {routine?.name ?? 'Progreso'}
-      </button>
-      <header className="px-1">
-        <p className="eyebrow mb-2">
-          {routineId ? 'Rutina / Ejercicio' : 'Ejercicio / Todas las rutinas'}
+      <BackButton
+        to={routineId ? `/progreso/rutina/${routineId}` : '/progreso'}
+        label={routine?.name ?? 'Progreso'}
+      />
+      <header>
+        <h1 className="text-3xl font-bold text-ink">{exercise?.name ?? 'Ejercicio anterior'}</h1>
+        <p className="mt-1 text-base text-ink-muted">
+          {routineId ? (
+            <>
+              Solo {routine?.name ?? 'esta rutina'} ·{' '}
+              <Link className="text-brand-500" to={`/progreso/ejercicio/${exerciseId}`}>
+                Todas las rutinas
+              </Link>
+            </>
+          ) : (
+            'Todas las rutinas'
+          )}
         </p>
-        <h1 className="text-2xl font-semibold text-ink">
-          {exercise?.name ?? 'Ejercicio anterior'}
-        </h1>
-        <p className="mt-2 text-sm text-ink-muted">Peso, repeticiones y RIR, serie por serie.</p>
       </header>
-      {routineId && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-paper px-4 py-3 text-xs">
-          <span className="text-ink-muted">Solo {routine?.name ?? 'esta rutina'}</span>
-          <Link className="font-semibold text-brand-500" to={`/progreso/ejercicio/${exerciseId}`}>
-            Ver todas las rutinas
-          </Link>
-        </div>
-      )}
+      {overload && <OverloadCard overload={overload} unit={unit} />}
       {!progress ? (
         <p className="py-12 text-center text-sm text-ink-muted">Cargando tus series…</p>
       ) : !latest ? (
@@ -118,12 +130,7 @@ export function ExerciseDetailScreen() {
       ) : (
         <>
           <section className="card space-y-4">
-            <div>
-              <h2 className="text-base font-semibold text-ink">De una sesión a la siguiente</h2>
-              <p className="mt-1 text-xs text-ink-muted">
-                Cada línea sigue la misma serie. Toca un punto para ver peso y reps juntos.
-              </p>
-            </div>
+            <h2 className="text-lg font-semibold text-ink">Por serie</h2>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <SegmentedControl
                 size="sm"
@@ -199,13 +206,9 @@ export function ExerciseDetailScreen() {
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-ink-faint">
-                  Las series sin registrar dejan un espacio; no se cuentan como cero.
-                </p>
                 {metric === 'rir' && (
                   <p className="text-xs text-ink-muted">
-                    RIR = repeticiones que te quedaban. Más RIR con el mismo peso y reps indica más
-                    reserva. Si no lo registraste, el punto queda vacío.
+                    RIR: repeticiones que te quedaban en reserva.
                   </p>
                 )}
               </>
@@ -223,7 +226,7 @@ export function ExerciseDetailScreen() {
 
           <section className="space-y-2.5">
             <div className="flex items-baseline justify-between px-1">
-              <h2 className="text-base font-semibold text-ink">Tus sesiones</h2>
+              <h2 className="text-lg font-semibold text-ink">Sesiones</h2>
               <span className="text-xs text-ink-muted">{sessions.length} registradas</span>
             </div>
             <ul className="space-y-3">
@@ -290,7 +293,7 @@ function Comparison({
   const rows = compareSessionSets(current, previous);
   return (
     <section className="card !px-4">
-      <h2 className="text-base font-semibold text-ink">Última vs. anterior</h2>
+      <h2 className="text-lg font-semibold text-ink">Última vs. anterior</h2>
       <p className="mt-1 text-xs leading-relaxed text-ink-muted">
         {previous
           ? `${sessionLabel(previous.sessionId)} → ${sessionLabel(current.sessionId)}`
@@ -336,15 +339,51 @@ function Comparison({
         </table>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-        Avance: más peso o reps sin bajar el otro, o más RIR con ambos iguales. Si progresaste
-        usando menos reserva, el cambio es mixto. Sin RIR comparable, la señal solo refleja peso y
-        reps; considera también la técnica.
+        Avance: más peso o más reps sin bajar lo otro. Mixto: subiste usando menos reserva.
       </p>
       {rows.some((row) => row.change === 'ambiguous') && (
         <p className="mt-2 text-xs text-macro-carbs">
           Hay números de serie repetidos en una sesión; revisa el historial antes de compararlos.
         </p>
       )}
+    </section>
+  );
+}
+
+const TREND_LABEL = { up: 'Subió', same: 'Igual', down: 'Bajó' } as const;
+
+function OverloadCard({ overload, unit }: { overload: OverloadSummary; unit: WeightUnit }) {
+  const last = overload.series.at(-1)!;
+  return (
+    <section className="card">
+      <p className="text-sm text-ink-muted">
+        {overload.metric === 'oneRm' ? '1RM estimado' : 'Mejor serie'}
+      </p>
+      <p className="nums mt-1 text-4xl font-bold text-ink">
+        {overload.metric === 'oneRm' ? formatWeight(last, unit) : `${last} reps`}
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4">
+        <div>
+          <p className={`nums text-xl font-semibold ${changeColor(overload.change)}`}>
+            {overload.change === undefined ? '—' : formatChange(overload.change)}
+          </p>
+          <p className="text-xs text-ink-muted">Desde la primera sesión</p>
+        </div>
+        <div>
+          <p
+            className={`text-xl font-semibold ${
+              overload.trend === 'up'
+                ? 'text-brand-500'
+                : overload.trend === 'down'
+                  ? 'text-danger-400'
+                  : 'text-ink'
+            }`}
+          >
+            {overload.trend ? TREND_LABEL[overload.trend] : '—'}
+          </p>
+          <p className="text-xs text-ink-muted">Frente a la sesión anterior</p>
+        </div>
+      </div>
     </section>
   );
 }

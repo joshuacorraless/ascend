@@ -16,7 +16,7 @@ export function NutritionScreen() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Nutrición" title="Alimentación" />
+      <PageHeader title="Alimentación" />
 
       <SegmentedControl
         stretch

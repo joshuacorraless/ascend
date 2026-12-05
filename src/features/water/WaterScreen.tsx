@@ -12,6 +12,7 @@ import { dailyWaterTotals, sumWater, weeklyWaterAverage } from '@/lib/domain';
 import { addDaysToKey, formatKeyShort, localTime } from '@/lib/datetime';
 import { formatVolume, round, volumeToMl } from '@/lib/units';
 import { cn } from '@/lib/cn';
+import { PALETTE } from '@/lib/palette';
 import { parseDecimalInput } from '@/lib/numberInput';
 import type { WaterEntry } from '@/lib/schema';
 
@@ -65,10 +66,10 @@ export function WaterScreen() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Hidratación" title="Agua" />
+      <PageHeader title="Agua" />
 
       <section className="card flex flex-col items-center text-center">
-        <ProgressRing percent={percent} size={148} strokeWidth={12} color="#0A84FF">
+        <ProgressRing percent={percent} size={148} strokeWidth={12} color={PALETTE.water}>
           <div className="leading-none">
             <p className="nums text-2xl font-semibold text-ink">
               {formatVolume(total, settings.volumeUnit)}
@@ -128,7 +129,7 @@ export function WaterScreen() {
                   <div
                     className={cn(
                       'w-full rounded-t-md transition-all duration-500',
-                      met ? 'bg-macro-fat' : 'bg-white/12',
+                      met ? 'bg-macro-water' : 'bg-white/[0.12]',
                     )}
                     style={{ height: `${h}%` }}
                     title={formatVolume(d.ml, settings.volumeUnit)}

@@ -37,6 +37,9 @@ const SupplementsScreen = lazy(() =>
 const BodyWeightScreen = lazy(() =>
   import('@/features/bodyweight/BodyWeightScreen').then((m) => ({ default: m.BodyWeightScreen })),
 );
+const SleepScreen = lazy(() =>
+  import('@/features/sleep/SleepScreen').then((m) => ({ default: m.SleepScreen })),
+);
 const SettingsScreen = lazy(() =>
   import('@/features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
 );
@@ -52,11 +55,15 @@ export const router = createBrowserRouter([
       { path: 'entrenamiento/sesion/:sessionId', element: <SessionScreen /> },
       { path: 'progreso', element: <ProgressScreen /> },
       { path: 'progreso/rutina/:routineId', element: <RoutineProgressScreen /> },
-      { path: 'progreso/rutina/:routineId/ejercicio/:exerciseId', element: <ExerciseDetailScreen /> },
+      {
+        path: 'progreso/rutina/:routineId/ejercicio/:exerciseId',
+        element: <ExerciseDetailScreen />,
+      },
       { path: 'progreso/ejercicio/:exerciseId', element: <ExerciseDetailScreen /> },
       { path: 'agua', element: <WaterScreen /> },
       { path: 'suplementos', element: <SupplementsScreen /> },
       { path: 'peso', element: <BodyWeightScreen /> },
+      { path: 'sueno', element: <SleepScreen /> },
       { path: 'ajustes', element: <SettingsScreen /> },
       { path: '*', element: <NotFoundScreen /> },
     ],

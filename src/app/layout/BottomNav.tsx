@@ -1,64 +1,46 @@
-import { NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 
-interface NavItem {
-  to: string;
-  label: string;
-  icon: string;
-  end?: boolean;
+const ITEMS = [
+  { to: '/', label: 'Inicio' },
+  { to: '/alimentacion', label: 'Comida' },
+  { to: '/entrenamiento', label: 'Gym' },
+  { to: '/progreso', label: 'Progreso' },
+  { to: '/ajustes', label: 'Ajustes' },
+] as const;
+
+// Las pantallas que no están en la barra (agua, sueño, peso, suplementos) cuelgan de Inicio.
+function activeIndex(pathname: string): number {
+  const index = ITEMS.findIndex((item) => item.to !== '/' && pathname.startsWith(item.to));
+  return Math.max(0, index);
 }
 
-const ITEMS: NavItem[] = [
-  { to: '/', label: 'Inicio', end: true, icon: 'M3 10 12 3l9 7M5 9v11h5v-6h4v6h5V9' },
-  {
-    to: '/alimentacion',
-    label: 'Comida',
-    icon: 'M4 3v6a3 3 0 0 0 6 0V3M7 3v18M18 3c-3 3-3 7 0 9h2V3h-2Zm2 9v9',
-  },
-  { to: '/entrenamiento', label: 'Gym', icon: 'M3 8v8M6 5v14M6 12h12M18 5v14M21 8v8' },
-  { to: '/progreso', label: 'Progreso', icon: 'M4 4v16h16M7 14l4-4 4 2 5-7' },
-  {
-    to: '/ajustes',
-    label: 'Ajustes',
-    icon: 'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 3v6m4 0v6M6 15v6',
-  },
-];
-
-// Barra de pestañas flotante de vidrio: la pestaña activa se tiñe de azul sobre una cápsula.
+// Barra de pestañas flotante de vidrio, solo texto; una cápsula se desliza hasta la pestaña activa.
 export function BottomNav() {
+  const active = activeIndex(useLocation().pathname);
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-safe" aria-label="Navegación principal">
-      <ul className="glass mx-auto mb-3 flex max-w-md items-stretch justify-around rounded-full p-1.5 shadow-lift">
-        {ITEMS.map(({ to, label, end, icon }) => (
-          <li key={to} className="flex-1">
-            <NavLink
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-full py-1.5',
-                  'transition duration-300 ease-ascend active:scale-90',
-                  isActive ? 'bg-white/10 text-brand-600' : 'text-ink-faint',
-                )
-              }
-            >
-              <svg
-                aria-hidden
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-[22px] w-[22px]"
-              >
-                <path d={icon} />
-              </svg>
-              <span className="text-[10px] font-medium leading-3 tracking-normal">{label}</span>
-            </NavLink>
-          </li>
+      <div className="glass relative mx-auto mb-3 grid max-w-md grid-cols-5 rounded-full p-1 shadow-lift">
+        <span
+          aria-hidden
+          className="absolute inset-y-1 left-1 rounded-full bg-white/[0.12] transition-transform duration-500 ease-ascend"
+          style={{ width: 'calc((100% - 0.5rem) / 5)', transform: `translateX(${active * 100}%)` }}
+        />
+        {ITEMS.map(({ to, label }, index) => (
+          <Link
+            key={to}
+            to={to}
+            aria-current={index === active ? 'page' : undefined}
+            className={cn(
+              'relative flex h-12 items-center justify-center rounded-full text-[13px] font-semibold tracking-[-0.01em]',
+              'transition duration-300 ease-ascend active:scale-95',
+              index === active ? 'text-brand-500' : 'text-ink-muted',
+            )}
+          >
+            {label}
+          </Link>
         ))}
-      </ul>
+      </div>
     </nav>
   );
 }

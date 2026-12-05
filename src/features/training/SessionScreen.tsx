@@ -9,7 +9,7 @@ import { useConfirm } from '@/app/providers/confirm';
 import { getRepositories } from '@/lib/repositories';
 import { touch } from '@/lib/factories';
 import { SET_TYPE_LABELS } from './constants';
-import { MicrophoneIcon, VoiceWorkoutModal } from './VoiceWorkoutModal';
+import { VoiceWorkoutModal } from './VoiceWorkoutModal';
 import {
   addExerciseToSession,
   addSet,
@@ -345,7 +345,7 @@ function ExerciseCard({
             className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-inset px-4 text-sm font-medium text-ink transition hover:bg-white/[0.06]"
             onClick={onDictate}
           >
-            <MicrophoneIcon /> Dictar series
+            Dictar series
           </button>
         )}
 
@@ -563,7 +563,7 @@ function SetRow({
           set.completed ? 'border-brand-500 bg-brand-500' : 'border-line',
         )}
       >
-        {set.completed && <span className="h-2 w-2 rounded-full bg-white" />}
+        {set.completed && <span className="h-2 w-2 rounded-full bg-black" />}
       </button>
       {rirError && (
         <p id={`rir-error-${set.id}`} role="alert" className="col-span-5 text-xs text-danger-600">

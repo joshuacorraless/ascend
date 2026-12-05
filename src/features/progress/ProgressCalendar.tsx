@@ -84,7 +84,7 @@ function useHabitsCalendar(monthAnchor: DateKey, timeZone: string): DayStatusMap
 
 // Mapa de hábitos en rampa de verde: lleno = todo cumplido.
 const LEVEL_CELL: Record<HabitLevel, string> = {
-  complete: 'bg-brand-500 text-white',
+  complete: 'bg-brand-500 text-black',
   partial: 'bg-brand-500/30 text-ink',
   none: 'bg-inset text-ink-muted',
   empty: 'text-ink-faint',
@@ -216,7 +216,7 @@ function Criterion({ ok, label }: { ok: boolean; label: string }) {
         )}
         aria-hidden
       >
-        {ok && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+        {ok && <span className="h-1.5 w-1.5 rounded-full bg-black" />}
       </span>
       <span className={cn(ok ? 'font-medium text-ink' : 'text-ink-muted')}>{label}</span>
     </div>

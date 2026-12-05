@@ -64,11 +64,11 @@ export function DayLog({ dateKey }: { dateKey: DateKey }) {
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <button className="btn-secondary" onClick={() => setCopyOpen(true)}>
-          Copiar de otro día
+        <button className="btn-secondary px-3" onClick={() => setCopyOpen(true)}>
+          Copiar día
         </button>
-        <button className="btn-secondary" onClick={() => setTimesOpen(true)}>
-          Tiempos de comida
+        <button className="btn-secondary px-3" onClick={() => setTimesOpen(true)}>
+          Horarios
         </button>
       </div>
 
@@ -110,10 +110,10 @@ export function DayLog({ dateKey }: { dateKey: DateKey }) {
                       className="flex w-full items-center gap-3 py-2.5 text-left"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-ink">{e.name}</p>
-                        <p className="text-xs text-ink-muted">{e.portionLabel}</p>
+                        <p className="font-medium leading-snug text-ink">{e.name}</p>
+                        <MacroChips macros={e} className="mt-0.5" />
                       </div>
-                      <MacroChips macros={e} />
+                      <span className="shrink-0 text-sm text-ink-muted">{e.portionLabel}</span>
                     </button>
                   </li>
                 ))}

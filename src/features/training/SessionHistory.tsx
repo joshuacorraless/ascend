@@ -38,7 +38,7 @@ export function SessionHistory() {
     return (
       <EmptyState
         title="Sin sesiones todavía"
-        description="Cuando completes un entrenamiento, aparecerá aquí tu historial."
+        description="Los entrenamientos terminados aparecen aquí."
       />
     );
   }

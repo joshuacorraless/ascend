@@ -2,13 +2,14 @@ import { ProgressRing } from '@/components/ui/ProgressRing';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { macroProgress, type MacroProgress } from '@/lib/domain';
 import { round } from '@/lib/units';
+import { PALETTE } from '@/lib/palette';
 import type { Macros, NutritionGoal } from '@/lib/schema';
 
 const MACRO_COLORS = {
-  cal: '#30D158',
-  protein: '#FF375F',
-  carbs: '#FFD60A',
-  fat: '#64D2FF',
+  cal: PALETTE.calories,
+  protein: PALETTE.protein,
+  carbs: PALETTE.carbs,
+  fat: PALETTE.fat,
 } as const;
 
 function MacroRow({

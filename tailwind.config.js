@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  // Tema único oscuro inspirado en iOS / apple.com: negro, grises del sistema y azul de acento.
+  // Tema único oscuro inspirado en iOS: negro, grises del sistema y un único acento lima.
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -19,27 +19,21 @@ export default {
           faint: '#86868B', // terciario / metadatos
         },
 
-        // Acento de interacción (azul del sistema)
+        // Acento único de interacción: botones, enlaces, pestaña activa, estados hechos.
         brand: {
-          50: '#E8F2FF',
-          100: '#CCE4FF',
-          200: '#99C9FF',
-          300: '#66AEFF',
-          400: '#409CFF',
-          500: '#0A84FF', // rellenos, foco, estados activos
-          600: '#2997FF', // texto de enlaces
-          700: '#0071E3', // fondo de botón primario
-          800: '#0062C4',
-          900: '#004F9E',
-          950: '#002A52',
+          500: '#A6F23A',
+          600: '#A6F23A',
+          700: '#8FD62A',
         },
 
-        // Paleta de datos (colores del sistema en modo oscuro)
+        // Paleta de datos; espejo de src/lib/palette.ts para estilos en JS.
         macro: {
-          cal: '#30D158',
-          protein: '#FF375F',
+          cal: '#FA114F',
+          protein: '#A6F23A',
           carbs: '#FFD60A',
           fat: '#64D2FF',
+          water: '#1EEAEF',
+          sleep: '#FF9F0A',
         },
 
         // Acciones destructivas
@@ -54,7 +48,7 @@ export default {
       },
 
       fontFamily: {
-        // SF Pro en dispositivos Apple; Inter (autohospedada) como equivalente en el resto.
+        // SF Pro en dispositivos Apple; Inter con tamaño óptico como equivalente en el resto.
         sans: [
           '-apple-system',
           'BlinkMacSystemFont',

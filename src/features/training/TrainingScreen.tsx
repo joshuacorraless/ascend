@@ -10,11 +10,7 @@ export function TrainingScreen() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        eyebrow="Tu semana"
-        title="Entrenamiento"
-        subtitle="Carga tu plan. Entrena. Registra cada serie."
-      />
+      <PageHeader title="Entrenamiento" />
 
       <SegmentedControl
         stretch

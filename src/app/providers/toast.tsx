@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <span
               className={cn(
                 'h-2 w-2 shrink-0 rounded-full',
-                t.kind === 'success' && 'bg-macro-cal',
+                t.kind === 'success' && 'bg-brand-500',
                 t.kind === 'error' && 'bg-danger-500',
                 t.kind === 'info' && 'bg-ink-muted',
               )}

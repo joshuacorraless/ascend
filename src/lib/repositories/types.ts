@@ -10,6 +10,7 @@ import type {
   NutritionGoal,
   Recipe,
   SetLog,
+  SleepEntry,
   Supplement,
   SupplementLog,
   UserSettings,
@@ -138,6 +139,15 @@ export interface BodyWeightRepository {
   latest(): Promise<BodyWeightEntry | undefined>;
 }
 
+export interface SleepRepository {
+  /** Todas las noches, de la más antigua a la más reciente. */
+  list(): Promise<SleepEntry[]>;
+  listRange(from: DateKey, to: DateKey): Promise<SleepEntry[]>;
+  getByDate(localDate: DateKey): Promise<SleepEntry | undefined>;
+  put(entry: SleepEntry): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export type TableCounts = Record<string, number>;
 
 export interface StorageRepository {
@@ -162,5 +172,6 @@ export interface Repositories {
   routines: RoutineRepository;
   workout: WorkoutRepository;
   bodyWeight: BodyWeightRepository;
+  sleep: SleepRepository;
   storage: StorageRepository;
 }

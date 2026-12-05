@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PALETTE } from '@/lib/palette';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -25,7 +26,10 @@ export function ProgressScreen() {
   const [tab, setTab] = useState<'entreno' | 'peso' | 'dias'>('entreno');
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Análisis" title="Progreso" subtitle="De tu semana a cada repetición." />
+      <PageHeader
+        title="Progreso"
+        subtitle="Basado en sobrecarga progresiva: más peso o más repeticiones."
+      />
       <SegmentedControl
         stretch
         value={tab}
@@ -46,8 +50,7 @@ export function ProgressScreen() {
 function TrainingProgress() {
   const { settings } = useSettings();
   const navigate = useNavigate();
-  const [day, setDay] = useState<number | 'all'>('all');
-  const { dateKey } = useToday();
+  const { dateKey, weekday } = useToday();
 
   const data = useLiveQuery(async () => {
     const repos = getRepositories();
@@ -78,17 +81,15 @@ function TrainingProgress() {
   }, [dateKey]);
 
   const routines = data?.routines ?? [];
-  const filtered =
-    day === 'all' ? routines : routines.filter((r) => r.daysOfWeek.includes(day as number));
 
   if (data && routines.length === 0) {
     return (
       <EmptyState
         title="Sin rutinas todavía"
-        description="Crea una rutina y entrena para ver tu progreso aquí."
+        description="Crea o importa una rutina en Gym para ver su progreso aquí."
         action={
           <Link to="/entrenamiento" className="btn-primary">
-            Ir a entrenamiento
+            Ir a Gym
           </Link>
         }
       />
@@ -96,62 +97,53 @@ function TrainingProgress() {
   }
 
   return (
-    <div className="space-y-3">
-      <p className="px-1 text-sm text-ink-muted">
-        {data?.recentCount ?? 0} entrenamiento{data?.recentCount === 1 ? '' : 's'} en las últimas 4
-        semanas.
-      </p>
-      <div className="px-1 pt-3">
-        <h2 className="text-base font-semibold">Tus rutinas</h2>
-        <p className="mt-1 text-xs text-ink-muted">
-          Compara peso, reps y RIR de cada serie, semana a semana.
+    <div className="space-y-4">
+      <section className="card">
+        <p className="text-sm text-ink-muted">Últimas 4 semanas</p>
+        <p className="nums mt-1 text-3xl font-bold text-ink">
+          {data?.recentCount ?? 0}
+          <span className="ml-2 text-base font-medium text-ink-muted">
+            entrenamiento{data?.recentCount === 1 ? '' : 's'}
+          </span>
         </p>
-      </div>
-      {/* Filtro por día */}
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-        <button
-          className={cn('chip shrink-0', day === 'all' && 'chip-active')}
-          onClick={() => setDay('all')}
-        >
-          Todas
-        </button>
-        {[1, 2, 3, 4, 5, 6, 0].map((idx) => (
-          <button
-            key={idx}
-            className={cn('chip shrink-0', day === idx && 'chip-active')}
-            onClick={() => setDay(idx)}
-          >
-            {WEEKDAY_LABELS[idx]}
-          </button>
-        ))}
-      </div>
+      </section>
 
-      {filtered.length === 0 ? (
-        <p className="py-8 text-center text-sm text-ink-muted">
-          No hay rutinas asignadas a este día. Asígnalas al editar la rutina.
-        </p>
-      ) : (
-        <ul className="space-y-2.5">
-          {filtered.map((r) => {
+      <section className="space-y-2">
+        <h2 className="px-1 text-lg font-semibold text-ink">Rutinas</h2>
+        <ul className="card-flush divide-y divide-line">
+          {routines.map((r) => {
             const stat = data?.byRoutine.get(r.id);
+            const today = r.daysOfWeek.includes(weekday);
+            const days = [...r.daysOfWeek].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
             return (
               <li key={r.id}>
                 <button
                   onClick={() => navigate(`/progreso/rutina/${r.id}`)}
-                  className="card flex w-full items-center gap-3 text-left transition duration-200 ease-ascend hover:-translate-y-0.5"
+                  className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition active:bg-white/[0.04]"
                 >
+                  <span
+                    className={cn(
+                      'w-9 shrink-0 text-sm font-semibold',
+                      today ? 'text-brand-500' : 'text-ink-muted',
+                    )}
+                  >
+                    {today
+                      ? WEEKDAY_LABELS[weekday]
+                      : days.length > 0
+                        ? WEEKDAY_LABELS[days[0]!]
+                        : '—'}
+                  </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-ink">{r.name}</p>
-                    <p className="nums mt-0.5 text-xs text-ink-muted">
-                      {r.exercises.length} ejercicios
-                      {r.daysOfWeek.length > 0
-                        ? ` · ${r.daysOfWeek.map((d) => WEEKDAY_LABELS[d]).join(' ')}`
-                        : ''}
-                    </p>
-                    <p className="nums mt-1 text-xs text-ink-faint">
+                    <p className="truncate text-base font-medium text-ink">{r.name}</p>
+                    <p className="nums truncate text-sm text-ink-muted">
+                      {today
+                        ? 'Hoy · '
+                        : days.length > 1
+                          ? `${days.map((d) => WEEKDAY_LABELS[d]).join(' ')} · `
+                          : ''}
                       {stat
-                        ? `${stat.count} sesión${stat.count === 1 ? '' : 'es'} · última ${formatKeyRelative(stat.last ?? '', settings.timeZone)}`
-                        : 'Aún sin sesiones'}
+                        ? `${stat.count} ${stat.count === 1 ? 'sesión' : 'sesiones'} · última ${formatKeyRelative(stat.last ?? '', settings.timeZone).toLowerCase()}`
+                        : `${r.exercises.length} ejercicios · sin sesiones`}
                     </p>
                   </div>
                   <Caret dir="right" className="shrink-0 text-ink-faint" />
@@ -160,7 +152,7 @@ function TrainingProgress() {
             );
           })}
         </ul>
-      )}
+      </section>
     </div>
   );
 }
@@ -232,8 +224,8 @@ function BodyWeightProgress() {
             xFormatter={formatKeyShort}
             unit={` ${unit}`}
             lines={[
-              { key: 'peso', name: 'Peso', color: '#0A84FF' },
-              { key: 'media', name: 'Media 7d', color: '#8E8E93', dashed: true },
+              { key: 'peso', name: 'Peso', color: PALETTE.accent },
+              { key: 'media', name: 'Media 7d', color: PALETTE.neutral, dashed: true },
             ]}
           />
         </section>
