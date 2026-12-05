@@ -129,7 +129,7 @@ export function RoutineList() {
         <StartRow
           title="Importar tu plan"
           onClick={() => setImporting(true)}
-          description="Sube el PDF o la foto que te pasó tu entrenador, o pega el texto. La app separa los días, los ejercicios y las series, y antes de guardar puedes revisar y corregir cada detalle."
+          description="Sube las capturas o fotos de tu plan, un PDF o pega el texto. La app arma una rutina por día con sus ejercicios y series, reconoce los que se hacen a un brazo o una pierna, y antes de guardar puedes revisar y corregir cada detalle."
         />
         <StartRow
           title="Crear desde cero"

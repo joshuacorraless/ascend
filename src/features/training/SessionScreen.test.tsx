@@ -48,7 +48,7 @@ beforeEach(async () => {
   await db.setLogs.put(set);
 });
 
-async function renderSession() {
+async function renderSession(waitFor = 'RIR de la serie 1 (opcional)') {
   render(
     <MemoryRouter
       initialEntries={[`/entrenamiento/sesion/${set.sessionId}`]}
@@ -60,7 +60,7 @@ async function renderSession() {
       </Routes>
     </MemoryRouter>,
   );
-  return screen.findByLabelText('RIR de la serie 1 (opcional)');
+  return screen.findByLabelText(waitFor);
 }
 
 describe('RIR manual de cada serie', () => {
@@ -101,7 +101,7 @@ describe('RIR manual de cada serie', () => {
     const reps = screen.getByLabelText('Repeticiones de la serie 1');
     fireEvent.change(reps, { target: { value: '6' } });
     fireEvent.blur(reps);
-    fireEvent.click(screen.getByRole('button', { name: 'Completada' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Serie 1 completada' }));
     await waitFor(async () =>
       expect(await getDb().setLogs.get(set.id)).toMatchObject({
         rir: 1,
@@ -118,7 +118,7 @@ describe('RIR manual de cada serie', () => {
     const input = await renderSession();
     fireEvent.change(input, { target: { value: '0' } });
     fireEvent.blur(input);
-    fireEvent.click(screen.getByRole('button', { name: 'Completada' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Serie 1 completada' }));
     fireEvent.click(screen.getByRole('button', { name: 'Finalizar' }));
     await screen.findByText('Entrenamiento');
     expect(await getDb().setLogs.get(set.id)).toMatchObject({
@@ -136,5 +136,27 @@ describe('RIR manual de cada serie', () => {
     const input = await renderSession();
     expect(input).toHaveValue('0');
     expect(input).toBeDisabled();
+  });
+});
+
+describe('series unilaterales', () => {
+  it('registra cada lado por separado y marca ambos al completar la serie', async () => {
+    const left = newEntity<SetLog>({ ...set, side: 'left', reps: 0, rpe: undefined });
+    await getDb().setLogs.put({ ...set, side: 'right' });
+    await getDb().setLogs.put(left);
+    await renderSession('RIR de la serie 1, lado derecho (opcional)');
+    expect(screen.getByText('Lado derecho')).toBeInTheDocument();
+    expect(screen.getByText('Lado izquierdo')).toBeInTheDocument();
+    const reps = screen.getByLabelText('Repeticiones de la serie 1, lado izquierdo');
+    fireEvent.change(reps, { target: { value: '7' } });
+    fireEvent.blur(reps);
+    fireEvent.click(screen.getByRole('button', { name: 'Serie 1 completada' }));
+    await waitFor(async () => {
+      const rows = await getDb().setLogs.toArray();
+      expect(rows.every((row) => row.completed)).toBe(true);
+      expect(rows.find((row) => row.side === 'left')?.reps).toBe(7);
+    });
+    expect(screen.getAllByRole('button', { name: /completada/ })).toHaveLength(1);
+    expect(screen.getByText(/1 de 1 series completadas/)).toBeInTheDocument();
   });
 });

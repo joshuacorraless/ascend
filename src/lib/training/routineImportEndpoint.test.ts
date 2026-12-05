@@ -43,8 +43,9 @@ describe('routine analysis endpoint boundary', () => {
     expect(
       (
         await request({
-          base64: Buffer.from('not a PDF').toString('base64'),
-          mimeType: 'application/pdf',
+          files: [
+            { base64: Buffer.from('not a PDF').toString('base64'), mimeType: 'application/pdf' },
+          ],
         })
       ).status,
     ).toBe(415);
@@ -89,12 +90,67 @@ describe('routine analysis endpoint boundary', () => {
     };
     generated.mockResolvedValueOnce({ text: JSON.stringify(analysis) });
     const base64 = Buffer.from('%PDF-1.4 mock document').toString('base64');
-    const result = await request({ mimeType: 'application/pdf', base64 });
+    const result = await request({ files: [{ mimeType: 'application/pdf', base64 }] });
     expect(result.status).toBe(200);
     expect(result.body).toEqual({ analysis: routineDocumentSchema.parse(analysis) });
     expect(generated.mock.calls[0]![0].contents[0]).toEqual({
       inlineData: { mimeType: 'application/pdf', data: base64 },
     });
+  });
+
+  it('keeps a plan readable when the model leaves odd fields, and sends every image', async () => {
+    vi.stubEnv('AI_PROVIDER', 'google');
+    vi.stubEnv('GEMINI_API_KEY', 'test-key');
+    const exercise = {
+      name: 'Single-Arm Cable Triceps Extension',
+      targetSets: 2,
+      repRangeMin: 7,
+      repRangeMax: 9,
+      toFailure: null,
+      restSeconds: null,
+      equipment: 'cable',
+      primaryMuscle: 'triceps',
+      unilateral: true,
+      prescribedSets: [],
+      notes: null,
+      source: null,
+    };
+    generated.mockResolvedValueOnce({
+      text: JSON.stringify({
+        routines: [
+          { name: 'Upper B', description: null, daysOfWeek: [3, 3], exercises: [exercise, {}] },
+          { name: 'Rest', description: '', daysOfWeek: [4], exercises: [] },
+        ],
+        warnings: null,
+      }),
+    });
+    const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0]).toString('base64');
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]).toString('base64');
+    const result = await request({
+      files: [
+        { base64: png, mimeType: 'image/png' },
+        { base64: jpeg, mimeType: 'image/jpeg' },
+      ],
+    });
+    expect(result.status).toBe(200);
+    const analysis = routineDocumentSchema.parse((result.body as { analysis: unknown }).analysis);
+    expect(analysis.routines).toHaveLength(1);
+    expect(analysis.routines[0]).toMatchObject({ description: '', daysOfWeek: [3] });
+    expect(analysis.routines[0]!.exercises).toEqual([
+      {
+        ...exercise,
+        equipment: null,
+        prescribedSets: null,
+        notes: '',
+        source: '',
+      },
+    ]);
+    expect(analysis.warnings[0]).toContain('1 ejercicio no se pudo leer');
+    const contents = generated.mock.calls[0]![0].contents;
+    expect(contents.slice(0, 2)).toEqual([
+      { inlineData: { data: png, mimeType: 'image/png' } },
+      { inlineData: { data: jpeg, mimeType: 'image/jpeg' } },
+    ]);
   });
 
   it('does not return unvalidated, empty or oversized model output', async () => {

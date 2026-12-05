@@ -12,6 +12,7 @@ import { getRepositories } from '@/lib/repositories';
 import { addDaysToKey, formatKeyRelative, formatKeyShort, localTime } from '@/lib/datetime';
 import { formatWeight } from '@/lib/units';
 import { exerciseSessionSummaries } from '@/lib/domain';
+import { sideLabels } from '@/features/training/constants';
 import { changeColor, formatChange, overloadSummary, type OverloadSummary } from './progressData';
 import {
   buildSetSessions,
@@ -21,6 +22,8 @@ import {
   type SetSession,
 } from './setPerformance';
 import type { SetLog, WeightUnit } from '@/lib/schema';
+
+type Side = NonNullable<SetLog['side']>;
 
 const COLORS = ['#FF8C42', '#4DA3FF', '#FFD055', '#3FD4B6', '#FF5C8A', '#A1A1A6'];
 const RANGES = [
@@ -56,12 +59,20 @@ export function ExerciseDetailScreen() {
   const [metric, setMetric] = useState<'weight' | 'reps' | 'rir'>('weight');
   const [range, setRange] = useState<(typeof RANGES)[number]['value']>('84');
   const [selectedSet, setSelectedSet] = useState<number | 'all'>('all');
+  const [side, setSide] = useState<Side>('right');
+  const sided = !!progress?.sets.some((set) => set.side);
+  const labels = sideLabels(exercise?.primaryMuscle);
+  // In unilateral exercises each side keeps its own set numbers, so per-set views show one side.
   const sessions = useMemo(
     () =>
       progress
-        ? buildSetSessions(progress.sets, progress.sessionDates, progress.sessionStarts)
+        ? buildSetSessions(
+            sided ? progress.sets.filter((set) => set.side === side) : progress.sets,
+            progress.sessionDates,
+            progress.sessionStarts,
+          )
         : [],
-    [progress],
+    [progress, sided, side],
   );
   const filtered = useMemo(
     () =>
@@ -75,12 +86,12 @@ export function ExerciseDetailScreen() {
     selectedSet === 'all'
       ? chart.numbers
       : chart.numbers.filter((number) => number === selectedSet);
-  const overload = useMemo(
-    () =>
+  const overloadOf = useMemo(
+    () => (sets: SetLog[]) =>
       progress
         ? overloadSummary(
             exerciseSessionSummaries(
-              progress.sets,
+              sets,
               progress.sessionDates,
               settings.oneRmFormula,
               progress.sessionStarts,
@@ -88,6 +99,17 @@ export function ExerciseDetailScreen() {
           )
         : undefined,
     [progress, settings.oneRmFormula],
+  );
+  const overload = useMemo(() => overloadOf(progress?.sets ?? []), [overloadOf, progress]);
+  const bySide = useMemo(
+    () =>
+      sided && progress
+        ? {
+            right: overloadOf(progress.sets.filter((set) => set.side === 'right')),
+            left: overloadOf(progress.sets.filter((set) => set.side === 'left')),
+          }
+        : undefined,
+    [sided, progress, overloadOf],
   );
   const latest = sessions.at(-1);
   const previous = sessions.at(-2);
@@ -120,6 +142,21 @@ export function ExerciseDetailScreen() {
         </p>
       </header>
       {overload && <OverloadCard overload={overload} unit={unit} />}
+      {bySide && <SidesCard sides={bySide} labels={labels} unit={unit} />}
+      {sided && (
+        <SegmentedControl
+          stretch
+          value={side}
+          onChange={(value) => {
+            setSide(value);
+            setSelectedSet('all');
+          }}
+          options={[
+            { value: 'right', label: labels.right },
+            { value: 'left', label: labels.left },
+          ]}
+        />
+      )}
       {!progress ? (
         <p className="py-12 text-center text-sm text-ink-muted">Cargando tus series…</p>
       ) : !latest ? (
@@ -384,6 +421,63 @@ function OverloadCard({ overload, unit }: { overload: OverloadSummary; unit: Wei
           <p className="text-xs text-ink-muted">Frente a la sesión anterior</p>
         </div>
       </div>
+    </section>
+  );
+}
+
+function SidesCard({
+  sides,
+  labels,
+  unit,
+}: {
+  sides: Record<Side, OverloadSummary | undefined>;
+  labels: Record<Side, string>;
+  unit: WeightUnit;
+}) {
+  const latest = (side: Side) => sides[side]?.series.at(-1);
+  const right = latest('right');
+  const left = latest('left');
+  const sameMetric = sides.right?.metric === sides.left?.metric;
+  // Balance between sides on the latest session, as a share of the stronger one.
+  let balance: string | undefined;
+  if (right && left && sameMetric) {
+    const gap = Math.abs(right - left) / Math.max(right, left);
+    const weaker = right < left ? labels.right : labels.left;
+    const stronger = right < left ? labels.left : labels.right;
+    balance =
+      gap < 0.03
+        ? 'Ambos lados rinden parejo en la última sesión.'
+        : `${weaker} rinde un ${Math.round(gap * 100)} % menos que ${stronger.toLowerCase()} en la última sesión.`;
+  }
+  return (
+    <section className="card">
+      <h2 className="text-base font-semibold text-ink">Por lado</h2>
+      <div className="mt-3 grid grid-cols-2 gap-4">
+        {(['right', 'left'] as const).map((side) => {
+          const summary = sides[side];
+          const value = latest(side);
+          return (
+            <div key={side}>
+              <p className="text-xs text-ink-muted">{labels[side]}</p>
+              <p className="nums mt-0.5 text-xl font-semibold text-ink">
+                {value === undefined
+                  ? '—'
+                  : summary?.metric === 'oneRm'
+                    ? formatWeight(value, unit)
+                    : `${value} reps`}
+              </p>
+              <p className={`nums text-xs ${changeColor(summary?.change)}`}>
+                {summary?.change === undefined
+                  ? 'Sin comparación aún'
+                  : `${formatChange(summary.change)} desde la primera`}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      {balance && (
+        <p className="mt-4 border-t border-line pt-3 text-sm text-ink-muted">{balance}</p>
+      )}
     </section>
   );
 }

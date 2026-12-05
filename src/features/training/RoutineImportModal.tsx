@@ -10,12 +10,14 @@ import { applyRoutineImport } from '@/lib/training/routineImport';
 import {
   analyzeRoutineDocument,
   editRoutineDocumentSets,
+  isUnilateral,
+  MAX_ROUTINE_FILES,
   MAX_ROUTINE_TEXT_LENGTH,
   prepareRoutineDocument,
-  readRoutineFile,
+  readRoutineFiles,
   routineDocumentIssues,
   routineDocumentSchema,
-  validateRoutineFile,
+  validateRoutineFiles,
   type RoutineDocument,
   type RoutineDocumentExercise,
 } from '@/lib/training/routineImportDocument';
@@ -24,7 +26,7 @@ import { EQUIPMENT_LABELS, MUSCLE_LABELS } from './constants';
 export function RoutineImportModal({ onClose }: { onClose: () => void }) {
   const { success } = useToast();
   const [mode, setMode] = useState<'file' | 'text'>('file');
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState('');
   const [document, setDocument] = useState<RoutineDocument | null>(null);
   const [error, setError] = useState('');
@@ -50,7 +52,8 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
     controller.current = abort;
     const timeout = window.setTimeout(() => abort.abort(), 70_000);
     try {
-      const input = mode === 'file' && file ? await readRoutineFile(file) : { text: text.trim() };
+      const input =
+        mode === 'file' && files.length ? await readRoutineFiles(files) : { text: text.trim() };
       let result: RoutineDocument | null = null;
       if ('text' in input && /^[\s]*\{/.test(input.text)) {
         try {
@@ -59,7 +62,7 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
         } catch {
           /* Plain-text documents may contain braces. */
         }
-        if (mode === 'file' && file && /\.json$/i.test(file.name) && !result)
+        if (mode === 'file' && /\.json$/i.test(files[0]?.name ?? '') && !result)
           throw new Error(
             'El JSON no tiene el formato de revisión de rutinas. El formato anterior se importa desde Ajustes.',
           );
@@ -126,7 +129,7 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
     <Modal
       open
       onClose={close}
-      title={document ? 'Revisá tu plan' : 'Cargá tu rutina'}
+      title={document ? 'Revisa tu plan' : 'Importar rutina'}
       size="lg"
       footer={
         document ? (
@@ -141,7 +144,7 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
           <button
             className="btn-primary w-full"
             onClick={analyze}
-            disabled={!!busy || (mode === 'file' ? !file : !text.trim())}
+            disabled={!!busy || (mode === 'file' ? !files.length : !text.trim())}
           >
             {busy === 'reading'
               ? 'Leyendo días, ejercicios y series…'
@@ -164,8 +167,8 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
         {!document ? (
           <>
             <p className="text-sm leading-relaxed text-ink-muted">
-              Subí tu plan y Ascend lo separa por días. Antes de guardarlo, podés revisar y corregir
-              cada ejercicio.
+              Sube las capturas o fotos de tu plan y Ascend arma una rutina por día, con sus
+              ejercicios, series y repeticiones. Antes de guardar puedes revisar y corregir todo.
             </p>
             <div className="flex gap-2">
               <button
@@ -173,7 +176,7 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
                 disabled={!!busy}
                 onClick={() => setMode('file')}
               >
-                Archivo o imagen
+                Imágenes o PDF
               </button>
               <button
                 className={cn('chip', mode === 'text' && 'chip-active')}
@@ -184,27 +187,55 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             {mode === 'file' ? (
-              <label className="block rounded-2xl border border-dashed border-line bg-inset p-6">
-                <span className="block font-semibold">{file ? file.name : 'Elegí tu rutina'}</span>
-                <span className="mt-1 block text-xs text-ink-muted">
-                  PDF, JPG, PNG, WebP, TXT o JSON de revisión · hasta 3 MB
-                </span>
-                <input
-                  aria-label="Archivo de rutina"
-                  type="file"
-                  className="mt-4 block w-full text-sm"
-                  accept="application/pdf,image/jpeg,image/png,image/webp,text/plain,application/json,.txt,.json"
-                  disabled={!!busy}
-                  onChange={(event) => {
-                    const next = event.target.files?.[0];
-                    if (!next) return;
-                    const validation = validateRoutineFile(next);
-                    setError(validation ?? '');
-                    if (!validation) setFile(next);
-                    event.target.value = '';
-                  }}
-                />
-              </label>
+              <div className="space-y-3">
+                {files.length > 0 && (
+                  <ul className="divide-y divide-line overflow-hidden rounded-xl bg-inset">
+                    {files.map((entry, i) => (
+                      <li key={`${entry.name}-${i}`} className="flex items-center gap-3 px-4 py-3">
+                        <span className="nums w-5 shrink-0 text-xs text-ink-faint">{i + 1}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm text-ink">
+                          {entry.name}
+                        </span>
+                        <button
+                          className="text-sm text-ink-faint transition hover:text-danger-600"
+                          disabled={!!busy}
+                          onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
+                        >
+                          Quitar
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {files.length < MAX_ROUTINE_FILES && (
+                  <label
+                    className={cn('btn-secondary w-full cursor-pointer', busy && 'opacity-50')}
+                  >
+                    {files.length ? 'Añadir más' : 'Elegir imágenes o PDF'}
+                    <input
+                      aria-label="Archivos de rutina"
+                      type="file"
+                      multiple
+                      className="sr-only"
+                      accept="application/pdf,image/jpeg,image/png,image/webp,text/plain,application/json,.txt,.json"
+                      disabled={!!busy}
+                      onChange={(event) => {
+                        const picked = [...(event.target.files ?? [])];
+                        event.target.value = '';
+                        if (!picked.length) return;
+                        const next = [...files, ...picked];
+                        const validation = validateRoutineFiles(next);
+                        setError(validation ?? '');
+                        if (!validation) setFiles(next);
+                      }}
+                    />
+                  </label>
+                )}
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  Hasta {MAX_ROUTINE_FILES} capturas o fotos, o un PDF de hasta 3 MB. Si tu rutina
+                  ocupa varias capturas, súbelas todas juntas y en orden.
+                </p>
+              </div>
             ) : (
               <label className="block">
                 <span className="label">Tu rutina, tal como la recibiste</span>
@@ -224,9 +255,10 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
               </label>
             )}
             <p className="text-xs leading-relaxed text-ink-muted">
-              Al pulsar «Leer rutina», el archivo o texto se envía al servicio de IA configurado
-              para interpretarlo. Un JSON de revisión válido se abre en este dispositivo sin
-              enviarse. Si falla la conexión, podés reintentar sin volver a elegir el archivo.
+              Al pulsar «Leer rutina», las imágenes o el texto se envían al servicio de IA
+              configurado para interpretarlos. Un JSON de revisión válido se abre en este
+              dispositivo sin enviarse. Si falla la conexión, puedes reintentar sin volver a elegir
+              los archivos.
             </p>
             {busy === 'reading' && (
               <button className="btn-secondary w-full" onClick={() => controller.current?.abort()}>
@@ -538,6 +570,20 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
                             ))}
                           </select>
                         </label>
+                      </div>
+                      <div className="flex items-center justify-between gap-4 rounded-xl bg-inset px-4 py-2.5">
+                        <span className="text-sm text-ink">
+                          Unilateral
+                          <span className="block text-xs text-ink-muted">
+                            Registra cada serie por lado
+                          </span>
+                        </span>
+                        <Switch
+                          label={`${exercise.name || `Ejercicio ${e + 1}`} unilateral`}
+                          checked={isUnilateral(exercise)}
+                          disabled={!!busy}
+                          onChange={(value) => updateExercise(r, e, { unilateral: value })}
+                        />
                       </div>
                       <label className="block">
                         <span className="label">Técnica, esfuerzo y notas</span>

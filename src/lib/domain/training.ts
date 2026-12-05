@@ -1,5 +1,5 @@
-import { round } from '@/lib/units';
-import type { OneRmFormula, SetLog, WorkoutSession } from '@/lib/schema';
+import { round, weightToDisplay } from '@/lib/units';
+import type { OneRmFormula, SetLog, WeightUnit, WorkoutSession } from '@/lib/schema';
 
 /** 1RM estimado con la fórmula de Epley: peso × (1 + reps / 30). Con 1 rep devuelve el propio peso. */
 export function epleyOneRm(weightKg: number, reps: number): number {
@@ -25,6 +25,40 @@ export function isWorkingSet(set: SetLog): boolean {
   return set.setType !== 'calentamiento';
 }
 
+/** Orden de registro: número de serie y, en ejercicios unilaterales, derecha antes que izquierda. */
+export function compareSetOrder(a: SetLog, b: SetLog): number {
+  return a.setNumber - b.setNumber || (a.side === 'left' ? 1 : 0) - (b.side === 'left' ? 1 : 0);
+}
+
+/** Agrupa por serie: una serie unilateral queda como [derecha, izquierda]. */
+export function groupSets(sets: SetLog[]): SetLog[][] {
+  const groups: SetLog[][] = [];
+  for (const set of [...sets].sort(compareSetOrder)) {
+    const last = groups.at(-1);
+    if (last?.length === 1 && set.side && last[0]!.side && last[0]!.setNumber === set.setNumber)
+      last.push(set);
+    else groups.push([set]);
+  }
+  return groups;
+}
+
+/** Una serie unilateral ocupa dos filas; solo la derecha cuenta como serie. */
+const countsAsSet = (set: SetLog) => set.side !== 'left';
+
+/** Resumen compacto "60×8 · 60×7"; una serie unilateral se lee derecha/izquierda: "20×8/7". */
+export function formatSetsShort(sets: SetLog[], unit: WeightUnit): string {
+  const w = (kg: number) => round(weightToDisplay(kg, unit), 1);
+  return groupSets(sets)
+    .map(([a, b]) =>
+      !b
+        ? `${w(a!.weightKg)}×${a!.reps}`
+        : a!.weightKg === b.weightKg
+          ? `${w(a!.weightKg)}×${a!.reps}/${b.reps}`
+          : `${w(a!.weightKg)}×${a!.reps}/${w(b.weightKg)}×${b.reps}`,
+    )
+    .join(' · ');
+}
+
 /** Volumen de una serie = peso × repeticiones. */
 export function setVolume(set: SetLog): number {
   return round(set.weightKg * set.reps, 1);
@@ -41,7 +75,7 @@ export function totalVolume(sets: SetLog[]): number {
 }
 
 export function effectiveSetCount(sets: SetLog[]): number {
-  return sets.filter((s) => isWorkingSet(s) && s.completed).length;
+  return sets.filter((s) => isWorkingSet(s) && s.completed && countsAsSet(s)).length;
 }
 
 /** Mejor serie por 1RM estimado (excluye calentamientos). */
@@ -156,7 +190,7 @@ export function progressSeries(
         value = working.reduce((sum, s) => sum + s.weightKg * s.reps, 0);
         break;
       case 'effectiveSets':
-        value = working.length;
+        value = working.filter(countsAsSet).length;
         break;
       case 'bestSet':
       case 'estimatedOneRm':
@@ -215,14 +249,14 @@ export function exerciseSessionSummaries(
   const summaries: ExerciseSessionSummary[] = [];
   for (const [sessionId, group] of grouped) {
     if (group.length === 0) continue;
-    const ordered = [...group].sort((a, b) => a.setNumber - b.setNumber);
+    const ordered = [...group].sort(compareSetOrder);
     summaries.push({
       sessionId,
       date: sessionDates.get(sessionId) ?? '',
       sets: ordered,
       maxWeightKg: round(Math.max(...group.map((s) => s.weightKg)), 1),
       totalReps: group.reduce((sum, s) => sum + s.reps, 0),
-      workingSets: group.length,
+      workingSets: group.filter(countsAsSet).length,
       volume: round(
         group.reduce((sum, s) => sum + s.weightKg * s.reps, 0),
         1,

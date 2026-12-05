@@ -5,6 +5,12 @@ import type { ParsedRoutine } from './routineImport';
 export const MAX_ROUTINE_FILE_BYTES = 3 * 1024 * 1024;
 export const MAX_ROUTINE_TEXT_LENGTH = 50_000;
 export const ROUTINE_DOCUMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+export const MAX_ROUTINE_FILES = 6;
+// Photos are downscaled on the device before upload, so the original can be larger.
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2048;
+// The server accepts up to 4 MB of base64 per request (Vercel caps bodies at 4.5 MB).
+const MAX_UPLOAD_BASE64 = 4 * 1024 * 1024;
 
 const nullableInteger = (min: number, max: number) => z.number().int().min(min).max(max).nullable();
 
@@ -18,6 +24,8 @@ export const routineDocumentExerciseSchema = z.object({
   restSeconds: nullableInteger(0, 3600),
   equipment: equipmentSchema.nullable(),
   primaryMuscle: muscleGroupSchema.nullable(),
+  /** Un lado a la vez (single-arm, single-leg, alternado). Null si el documento no lo aclara. */
+  unilateral: z.boolean().nullable().default(null),
   prescribedSets: z
     .array(
       z.object({
@@ -51,7 +59,16 @@ export const routineDocumentSchema = z.object({
 
 export type RoutineDocument = z.infer<typeof routineDocumentSchema>;
 export type RoutineDocumentExercise = z.infer<typeof routineDocumentExerciseSchema>;
-export type RoutineDocumentInput = { text: string } | { base64: string; mimeType: string };
+export type RoutineDocumentFile = { base64: string; mimeType: string };
+export type RoutineDocumentInput = { text: string } | { files: RoutineDocumentFile[] };
+
+const UNILATERAL_PATTERN =
+  /\b(single|one)[- ]?(arm|leg|hand)\b|\bunilateral\b|\balternat|\bc\/u\b|\bcada (brazo|pierna|lado)\b|\ba una (mano|pierna)\b|\bpor lado\b|\beach (arm|leg|side)\b/i;
+
+/** Lo que dice la lectura y, si no lo aclaró, lo que indica el nombre o la línea original. */
+export function isUnilateral(exercise: RoutineDocumentExercise): boolean {
+  return exercise.unilateral ?? UNILATERAL_PATTERN.test(`${exercise.name} ${exercise.source}`);
+}
 
 /** Explicit review actions preserve other sets and never infer new prescriptions. */
 export function editRoutineDocumentSets(
@@ -73,43 +90,84 @@ export function editRoutineDocumentSets(
   return { ...exercise, prescribedSets, targetSets: prescribedSets.length };
 }
 
+const isTextFile = (file: Pick<File, 'type' | 'name'>) =>
+  file.type === 'text/plain' ||
+  file.type === 'application/json' ||
+  /\.(txt|json)$/i.test(file.name);
+
 export function validateRoutineFile(file: Pick<File, 'type' | 'size' | 'name'>): string | null {
-  const isText =
-    file.type === 'text/plain' ||
-    file.type === 'application/json' ||
-    /\.(txt|json)$/i.test(file.name);
-  if (!isText && !ROUTINE_DOCUMENT_TYPES.includes(file.type)) {
-    return 'Elegí un PDF, una imagen JPG, PNG o WebP, o un archivo TXT.';
+  const isImage = file.type.startsWith('image/');
+  if (!isTextFile(file) && !ROUTINE_DOCUMENT_TYPES.includes(file.type)) {
+    return 'Elige un PDF, imágenes JPG, PNG o WebP, o un archivo TXT.';
   }
   if (!file.size) return 'El archivo está vacío.';
-  if (file.size > MAX_ROUTINE_FILE_BYTES)
-    return 'El archivo supera los 3 MB. Elegí una versión más ligera.';
+  if (file.size > (isImage ? MAX_IMAGE_BYTES : MAX_ROUTINE_FILE_BYTES))
+    return isImage
+      ? 'La imagen pesa más de 25 MB. Elige una versión más ligera.'
+      : 'El archivo supera los 3 MB. Elige una versión más ligera.';
   return null;
 }
 
-export async function readRoutineFile(file: File): Promise<RoutineDocumentInput> {
-  const error = validateRoutineFile(file);
+/** Un archivo de texto va solo; PDF e imágenes se pueden combinar hasta MAX_ROUTINE_FILES. */
+export function validateRoutineFiles(files: Pick<File, 'type' | 'size' | 'name'>[]): string | null {
+  if (!files.length) return 'Elige al menos un archivo.';
+  if (files.some(isTextFile) && files.length > 1)
+    return 'Los archivos de texto o JSON se importan de a uno.';
+  if (files.length > MAX_ROUTINE_FILES)
+    return `Elige hasta ${MAX_ROUTINE_FILES} imágenes o páginas a la vez.`;
+  for (const file of files) {
+    const error = validateRoutineFile(file);
+    if (error) return files.length > 1 ? `${file.name}: ${error}` : error;
+  }
+  return null;
+}
+
+function readAsBase64(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo. Vuelve a elegirlo.'));
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+    reader.readAsDataURL(file);
+  });
+}
+
+// Screenshots of a plan stay legible at 2048 px; re-encoding keeps several under the upload cap.
+async function downscaleImage(file: File): Promise<RoutineDocumentFile | null> {
+  if (typeof createImageBitmap !== 'function') return null;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const base64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    return base64 ? { base64, mimeType: 'image/jpeg' } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function readRoutineFiles(files: File[]): Promise<RoutineDocumentInput> {
+  const error = validateRoutineFiles(files);
   if (error) throw new Error(error);
-  if (
-    file.type === 'text/plain' ||
-    file.type === 'application/json' ||
-    /\.(txt|json)$/i.test(file.name)
-  ) {
-    const text = await file.text();
+  if (isTextFile(files[0]!)) {
+    const text = await files[0]!.text();
     if (text.length > MAX_ROUTINE_TEXT_LENGTH)
       throw new Error('El texto supera los 50.000 caracteres.');
     return { text };
   }
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('No se pudo leer el archivo. Volvé a elegirlo.'));
-    reader.onload = () =>
-      resolve({
-        base64: String(reader.result).split(',')[1] ?? '',
-        mimeType: file.type,
-      });
-    reader.readAsDataURL(file);
-  });
+  const read: RoutineDocumentFile[] = [];
+  for (const file of files) {
+    const image = file.type.startsWith('image/') ? await downscaleImage(file) : null;
+    read.push(image ?? { base64: await readAsBase64(file), mimeType: file.type });
+  }
+  if (read.reduce((sum, file) => sum + file.base64.length, 0) > MAX_UPLOAD_BASE64)
+    throw new Error('Los archivos pesan demasiado juntos. Envía menos a la vez.');
+  return { files: read };
 }
 
 export async function analyzeRoutineDocument(
@@ -229,6 +287,7 @@ export function prepareRoutineDocument(document: RoutineDocument): ParsedRoutine
           : {}),
       equipment: exercise.equipment!,
       primaryMuscle: exercise.primaryMuscle ?? 'otro',
+      unilateral: isUnilateral(exercise),
       type: 'otro',
       trackingType: exercise.equipment === 'peso_corporal' ? 'bodyweight_reps' : 'weight_reps',
       ...(exercise.restSeconds !== null ? { restSeconds: exercise.restSeconds } : {}),

@@ -9,6 +9,7 @@ import { PALETTE } from '@/lib/palette';
 import { cn } from '@/lib/cn';
 import { Caret } from '@/components/ui/Caret';
 import { RingGroup, type RingItem } from '@/components/ui/RingGroup';
+import { NavMenu } from '@/app/layout/NavMenu';
 import { useDashboard, type DashboardData, type SupplementStatus } from './useDashboard';
 import { WaterQuickAddModal } from '@/features/water/WaterQuickAddModal';
 import { WeightQuickAddModal } from '@/features/bodyweight/WeightQuickAddModal';
@@ -31,11 +32,14 @@ export function DashboardScreen() {
 
   return (
     <div className="space-y-4 pb-2">
-      <header className="pb-2 pt-8">
-        <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.02em] text-ink-muted">
-          {formatKeyHuman(dateKey)}
-        </p>
-        <h1 className="mt-1 text-3xl font-bold text-ink">Resumen</h1>
+      <header className="pb-2 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.02em] text-ink-muted">
+            {formatKeyHuman(dateKey)}
+          </p>
+          <NavMenu />
+        </div>
+        <h1 className="mt-2 text-3xl font-bold text-ink">Resumen</h1>
       </header>
 
       <DailyRings data={data} volumeUnit={settings.volumeUnit} />
@@ -214,7 +218,7 @@ function Tile({
         </span>
       </button>
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0 flex-1">{children}</div>
         {action}
       </div>
     </section>

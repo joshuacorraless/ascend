@@ -15,7 +15,7 @@ export function PWAUpdatePrompt() {
   if (!needRefresh) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 flex justify-center px-5">
+    <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-50 flex justify-center px-5">
       <div className="glass flex animate-pop items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-lift">
         <span className="text-sm text-ink">Hay una nueva versión disponible.</span>
         <button

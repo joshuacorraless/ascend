@@ -1,6 +1,6 @@
 import { getRepositories } from '@/lib/repositories';
 import { getDb } from '@/lib/db/database';
-import { newEntity } from '@/lib/factories';
+import { newEntity, touch } from '@/lib/factories';
 import { todayKey } from '@/lib/datetime';
 import type {
   Equipment,
@@ -33,6 +33,8 @@ export interface ParsedExercise {
   restSeconds?: number;
   notes?: string;
   prescribedSets?: RoutineExercise['prescribedSets'];
+  /** Un lado a la vez: la sesión registra cada serie por lado. */
+  unilateral?: boolean;
 }
 
 export interface ParsedRoutine {
@@ -397,34 +399,46 @@ export function buildImportEntities(
   routines: ParsedRoutine[],
   existing: Exercise[],
   options?: { activate?: boolean },
-): { newExercises: Exercise[]; routines: WorkoutRoutine[]; summary: RoutineImportSummary } {
-  const byName = new Map<string, string>();
-  for (const ex of existing) byName.set(norm(ex.name), ex.id);
+): {
+  newExercises: Exercise[];
+  updatedExercises: Exercise[];
+  routines: WorkoutRoutine[];
+  summary: RoutineImportSummary;
+} {
+  const byName = new Map<string, Exercise>();
+  for (const ex of existing) byName.set(norm(ex.name), ex);
 
   const newExercises: Exercise[] = [];
+  // A reviewed plan that marks an existing exercise as one-side-at-a-time upgrades it.
+  const updatedExercises = new Map<string, Exercise>();
   const routinesOut: WorkoutRoutine[] = [];
 
   for (const r of routines) {
     const routineExercises: RoutineExercise[] = r.exercises.map((pe, i) => {
       const key = norm(pe.name);
-      let id = byName.get(key);
-      if (!id) {
-        const ex = newEntity<Exercise>({
+      let ex = byName.get(key);
+      if (!ex) {
+        ex = newEntity<Exercise>({
           name: pe.name,
           primaryMuscle: pe.primaryMuscle,
           secondaryMuscles: [],
           type: pe.type,
           equipment: pe.equipment,
           trackingType: pe.trackingType,
-          unilateral: false,
+          unilateral: pe.unilateral ?? false,
           archived: false,
         });
-        id = ex.id;
-        byName.set(key, id);
+        byName.set(key, ex);
         newExercises.push(ex);
+      } else if (pe.unilateral && !ex.unilateral) {
+        ex = touch({ ...ex, unilateral: true });
+        byName.set(key, ex);
+        const created = newExercises.findIndex((c) => c.id === ex!.id);
+        if (created >= 0) newExercises[created] = ex;
+        else updatedExercises.set(ex.id, ex);
       }
       return {
-        exerciseId: id,
+        exerciseId: ex.id,
         order: i,
         targetSets: pe.targetSets,
         repRangeMin: pe.repRangeMin,
@@ -450,6 +464,7 @@ export function buildImportEntities(
 
   return {
     newExercises,
+    updatedExercises: [...updatedExercises.values()],
     routines: routinesOut,
     summary: {
       exercisesCreated: newExercises.length,
@@ -471,10 +486,12 @@ export async function applyRoutineImport(
     const existing = await repos.exercises.list({ includeArchived: true });
     const {
       newExercises,
+      updatedExercises,
       routines: routinesOut,
       summary,
     } = buildImportEntities(routines, existing, options);
-    if (newExercises.length > 0) await repos.exercises.bulkPut(newExercises);
+    if (newExercises.length + updatedExercises.length > 0)
+      await repos.exercises.bulkPut([...newExercises, ...updatedExercises]);
     for (const routine of routinesOut) await repos.routines.put(routine);
     return summary;
   });

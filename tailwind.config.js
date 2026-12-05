@@ -123,6 +123,11 @@ export default {
           from: { transform: 'translateY(12px)', opacity: '0' },
           to: { transform: 'none', opacity: '1' },
         },
+        // Menú desplegable: crece desde el botón que lo abre, como los menús de iOS.
+        menu: {
+          from: { transform: 'scale(0.6)', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
+        },
       },
 
       animation: {
@@ -131,6 +136,7 @@ export default {
         pop: 'pop 0.35s ease-ascend both',
         drop: 'drop 0.5s ease-ascend both',
         rise: 'rise 0.5s ease-ascend both',
+        menu: 'menu 0.4s ease-ascend both',
         // Sin relleno hacia adelante: al terminar no deja transform y no altera los position: fixed.
         page: 'rise 0.5s ease-ascend backwards',
       },

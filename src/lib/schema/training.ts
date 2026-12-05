@@ -108,6 +108,8 @@ export const setLogSchema = z.object({
   exerciseLogId: idSchema,
   exerciseId: idSchema,
   setNumber: z.number().int().min(1),
+  /** Lado en ejercicios unilaterales: cada serie guarda una fila por lado con el mismo número. */
+  side: z.enum(['right', 'left']).optional(),
   weightKg: nonNegativeNumber,
   reps: nonNegativeNumber,
   /** Esfuerzo percibido (RPE), separado de repeticiones en reserva (RIR). */

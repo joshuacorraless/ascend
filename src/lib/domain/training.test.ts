@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  effectiveSetCount,
   epleyOneRm,
   exerciseSessionSummaries,
+  formatSetsShort,
+  groupSets,
   personalRecords,
   progressSeries,
   totalVolume,
@@ -105,5 +108,30 @@ describe('progressSeries', () => {
     const series = progressSeries(sets, dates, 'maxWeight');
     expect(series.map((p) => p.value)).toEqual([100, 110]);
     expect(series[0]?.date).toBe('2026-01-01');
+  });
+});
+
+describe('series unilaterales', () => {
+  const sides = [
+    set({ setNumber: 2, side: 'left', weightKg: 20, reps: 7 }),
+    set({ setNumber: 1, side: 'left', weightKg: 20, reps: 7 }),
+    set({ setNumber: 1, side: 'right', weightKg: 20, reps: 8 }),
+    set({ setNumber: 2, side: 'right', weightKg: 22.5, reps: 6 }),
+  ];
+
+  it('agrupa cada serie como derecha e izquierda y la cuenta una sola vez', () => {
+    expect(groupSets(sides).map((g) => g.map((s) => `${s.setNumber}${s.side}`))).toEqual([
+      ['1right', '1left'],
+      ['2right', '2left'],
+    ]);
+    expect(effectiveSetCount(sides)).toBe(2);
+    expect(exerciseSessionSummaries(sides, new Map([['s1', '2026-01-01']]))[0]!.workingSets).toBe(
+      2,
+    );
+  });
+
+  it('resume derecha/izquierda y mantiene las series bilaterales como antes', () => {
+    expect(formatSetsShort(sides, 'kg')).toBe('20×8/7 · 22.5×6/20×7');
+    expect(formatSetsShort([set({ weightKg: 60, reps: 8 })], 'kg')).toBe('60×8');
   });
 });

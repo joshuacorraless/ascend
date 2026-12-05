@@ -2,10 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   analyzeRoutineDocument,
   editRoutineDocumentSets,
+  isUnilateral,
   prepareRoutineDocument,
   routineDocumentIssues,
   routineDocumentSchema,
   validateRoutineFile,
+  validateRoutineFiles,
   type RoutineDocument,
 } from './routineImportDocument';
 import { applyRoutineImport, buildImportEntities } from './routineImport';
@@ -33,6 +35,7 @@ export function reviewFixture(): RoutineDocument {
             restSeconds: 120,
             equipment: 'maquina',
             primaryMuscle: 'pecho',
+            unilateral: null,
             notes: 'Movimiento controlado',
             source: 'Pec deck 2 × 6–8. Serie 1 RIR 1. Serie 2 RIR 0 técnico.',
             prescribedSets: [
@@ -172,13 +175,60 @@ describe('document routine import', () => {
     ).toBeNull();
     expect(
       validateRoutineFile({ name: 'plan.exe', type: 'application/octet-stream', size: 100 }),
-    ).toContain('Elegí');
+    ).toContain('Elige');
     expect(validateRoutineFile({ name: 'plan.pdf', type: 'application/pdf', size: 0 })).toContain(
       'vacío',
     );
     expect(
       validateRoutineFile({ name: 'plan.pdf', type: 'application/pdf', size: 3 * 1024 * 1024 + 1 }),
     ).toContain('3 MB');
+    const shot = { name: 'lunes.png', type: 'image/png', size: 5 * 1024 * 1024 };
+    expect(validateRoutineFile(shot)).toBeNull();
+    expect(validateRoutineFiles([shot, shot, shot])).toBeNull();
+    expect(validateRoutineFiles(Array.from({ length: 7 }, () => shot))).toContain('hasta 6');
+    expect(
+      validateRoutineFiles([shot, { name: 'plan.txt', type: 'text/plain', size: 10 }]),
+    ).toContain('de a uno');
+  });
+
+  it('detects one-side-at-a-time exercises unless the reading says otherwise', () => {
+    const base = reviewFixture().routines[0]!.exercises[0]!;
+    const named = (name: string, source = name) => ({ ...base, name, source });
+    expect(isUnilateral(named('Single-Arm Cable Triceps Extension'))).toBe(true);
+    expect(isUnilateral(named('Single-Leg Seated Leg Curl'))).toBe(true);
+    expect(
+      isUnilateral(named('Seated Bicep Curl', '2×7–9 (c/u alternating) Seated Bicep Curl')),
+    ).toBe(true);
+    expect(isUnilateral(named('Wide-Grip T-Bar Row'))).toBe(false);
+    expect(isUnilateral({ ...named('Single-Arm Row'), unilateral: false })).toBe(false);
+  });
+
+  it('creates unilateral exercises and upgrades an existing one marked as bilateral', () => {
+    const document = reviewFixture();
+    document.routines[0]!.exercises.push({
+      ...document.routines[0]!.exercises[0]!,
+      name: 'Single-Arm Lat Pulldown',
+      prescribedSets: null,
+    });
+    const existing = buildImportEntities(prepareRoutineDocument(reviewFixture()), []).newExercises;
+    const { newExercises, updatedExercises } = buildImportEntities(
+      prepareRoutineDocument({
+        ...document,
+        routines: [
+          {
+            ...document.routines[0]!,
+            exercises: document.routines[0]!.exercises.map((exercise, i) =>
+              i === 0 ? { ...exercise, unilateral: true } : exercise,
+            ),
+          },
+        ],
+      }),
+      existing,
+    );
+    expect(newExercises.map((e) => [e.name, e.unilateral])).toEqual([
+      ['Single-Arm Lat Pulldown', true],
+    ]);
+    expect(updatedExercises.map((e) => [e.id, e.unilateral])).toEqual([[existing[0]!.id, true]]);
   });
 
   it('surfaces provider overload, then accepts a retry with the same input', async () => {
@@ -259,6 +309,30 @@ describe('reviewed import persistence', () => {
     expect(logs[0]!.notes).toContain('Descanso: 120 s');
     expect(sets.map((set) => set.setType)).toEqual(['efectiva', 'fallo']);
     expect(sets.every((set) => set.weightKg === 0 && set.reps === 0 && !set.completed)).toBe(true);
+  });
+
+  it('starts unilateral exercises with one row per side for every set', async () => {
+    const repos = getRepositories();
+    const document = reviewFixture();
+    document.routines[0]!.exercises[0]!.unilateral = true;
+    await applyRoutineImport(prepareRoutineDocument(document));
+    const routine = (await repos.routines.list())[0]!;
+    const exercises = new Map((await repos.exercises.list()).map((e) => [e.id, e]));
+    const sessionId = await startSessionFromRoutine(routine, exercises, '2026-09-22');
+    const sets = (await repos.workout.listSetLogs(sessionId)).map((set) => [
+      set.setNumber,
+      set.side,
+      set.setType,
+    ]);
+    expect(sets).toEqual(
+      expect.arrayContaining([
+        [1, 'right', 'efectiva'],
+        [1, 'left', 'efectiva'],
+        [2, 'right', 'fallo'],
+        [2, 'left', 'fallo'],
+      ]),
+    );
+    expect(sets).toHaveLength(4);
   });
 
   it('rolls back all exercises and routines if a later routine fails to save', async () => {

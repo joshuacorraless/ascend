@@ -2,6 +2,7 @@ import { getRepositories } from '@/lib/repositories';
 import { getDb } from '@/lib/db/database';
 import { newEntity } from '@/lib/factories';
 import { nowIso } from '@/lib/ids';
+import { compareSetOrder } from '@/lib/domain';
 import type { DateKey } from '@/lib/datetime';
 import type {
   Exercise,
@@ -42,19 +43,26 @@ function blankSet(
   exerciseLogId: string,
   exerciseId: string,
   setNumber: number,
-  defaults?: { weightKg?: number; reps?: number; setType?: SetType },
+  defaults?: { weightKg?: number; reps?: number; setType?: SetType; side?: SetSide },
 ): SetLog {
   return newEntity<SetLog>({
     sessionId,
     exerciseLogId,
     exerciseId,
     setNumber,
+    ...(defaults?.side ? { side: defaults.side } : {}),
     weightKg: defaults?.weightKg ?? 0,
     reps: defaults?.reps ?? 0,
     setType: defaults?.setType ?? 'efectiva',
     completed: false,
   });
 }
+
+type SetSide = NonNullable<SetLog['side']>;
+const SIDES: SetSide[] = ['right', 'left'];
+
+/** Lados a registrar por serie: ambos en ejercicios unilaterales, ninguno en el resto. */
+const sidesFor = (unilateral: boolean | undefined) => (unilateral ? SIDES : [undefined]);
 
 /** Inicia una sesión a partir de una rutina: crea logs y series en blanco. */
 export async function startSessionFromRoutine(
@@ -97,9 +105,13 @@ export async function startSessionFromRoutine(
         const prescribed = rex.prescribedSets?.[n - 1];
         const setType: SetType | undefined =
           (prescribed?.toFailure ?? rex.toFailure) ? 'fallo' : undefined;
-        await repos.workout.putSetLog(
-          blankSet(session.id, log.id, rex.exerciseId, n, setType ? { setType } : undefined),
-        );
+        for (const side of sidesFor(exercise?.unilateral))
+          await repos.workout.putSetLog(
+            blankSet(session.id, log.id, rex.exerciseId, n, {
+              ...(setType ? { setType } : {}),
+              ...(side ? { side } : {}),
+            }),
+          );
       }
     }
     return session.id;
@@ -134,33 +146,33 @@ export async function addExerciseToSession(
     order,
   });
   await repos.workout.putExerciseLog(log);
-  await repos.workout.putSetLog(
-    blankSet(
-      sessionId,
-      log.id,
-      exercise.id,
-      1,
-      options?.toFailure ? { setType: 'fallo' } : undefined,
-    ),
-  );
+  for (const side of sidesFor(exercise.unilateral))
+    await repos.workout.putSetLog(
+      blankSet(sessionId, log.id, exercise.id, 1, {
+        ...(options?.toFailure ? { setType: 'fallo' as const } : {}),
+        ...(side ? { side } : {}),
+      }),
+    );
 }
 
 /**
- * Añade una serie heredando el peso y el tipo de la última (las reps quedan en
- * blanco para registrarlas de nuevo, útil al entrenar al fallo).
+ * Añade una serie heredando el peso y el tipo de la última de cada lado (las reps
+ * quedan en blanco para registrarlas de nuevo, útil al entrenar al fallo).
  */
 export async function addSet(log: ExerciseLog, existing: SetLog[]): Promise<void> {
   const repos = getRepositories();
-  const sets = existing
-    .filter((s) => s.exerciseLogId === log.id)
-    .sort((a, b) => a.setNumber - b.setNumber);
-  const last = sets.at(-1);
-  await repos.workout.putSetLog(
-    blankSet(log.sessionId, log.id, log.exerciseId, (last?.setNumber ?? 0) + 1, {
-      weightKg: last?.weightKg ?? 0,
-      ...(last ? { setType: last.setType } : {}),
-    }),
-  );
+  const sets = existing.filter((s) => s.exerciseLogId === log.id).sort(compareSetOrder);
+  const setNumber = (sets.at(-1)?.setNumber ?? 0) + 1;
+  for (const side of sidesFor(sets.some((s) => s.side))) {
+    const last = [...sets].reverse().find((s) => s.side === side);
+    await repos.workout.putSetLog(
+      blankSet(log.sessionId, log.id, log.exerciseId, setNumber, {
+        weightKg: last?.weightKg ?? 0,
+        ...(last ? { setType: last.setType } : {}),
+        ...(side ? { side } : {}),
+      }),
+    );
+  }
 }
 
 export async function finishSession(session: WorkoutSession): Promise<void> {
@@ -197,7 +209,5 @@ export async function previousExerciseSets(
   );
   const last = sessions.sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
   if (!last) return [];
-  return sets
-    .filter((s) => s.sessionId === last.id && s.completed)
-    .sort((a, b) => a.setNumber - b.setNumber);
+  return sets.filter((s) => s.sessionId === last.id && s.completed).sort(compareSetOrder);
 }

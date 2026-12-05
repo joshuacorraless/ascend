@@ -5,14 +5,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { BackButton } from '@/components/ui/BackButton';
 import { Caret } from '@/components/ui/Caret';
 import { Sparkline } from '@/components/ui/Sparkline';
-import { exerciseSessionSummaries } from '@/lib/domain';
+import { exerciseSessionSummaries, formatSetsShort } from '@/lib/domain';
 import { useRoutineProgress } from './useRoutineProgress';
 import { changeColor, formatChange, overloadSummary, type OverloadSummary } from './progressData';
 import { MUSCLE_LABELS } from '@/features/training/constants';
 import { useSettings } from '@/app/providers/settings';
 import { getRepositories } from '@/lib/repositories';
 import { WEEKDAY_LABELS, formatKeyRelative } from '@/lib/datetime';
-import { round, weightToDisplay } from '@/lib/units';
 import { PALETTE } from '@/lib/palette';
 import type { Exercise } from '@/lib/schema';
 
@@ -152,11 +151,7 @@ export function RoutineProgressScreen() {
                       </p>
                       <p className="nums truncate text-sm text-ink-muted">
                         {last
-                          ? `${last.sets
-                              .map(
-                                (s) => `${round(weightToDisplay(s.weightKg, unit), 1)}×${s.reps}`,
-                              )
-                              .join(' · ')} ${unit}`
+                          ? `${formatSetsShort(last.sets, unit)} ${unit}`
                           : ex
                             ? `${MUSCLE_LABELS[ex.primaryMuscle]} · sin registros`
                             : 'Sin registros'}

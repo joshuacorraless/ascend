@@ -284,8 +284,7 @@ export function SettingsScreen() {
       <Section title="Privacidad">
         <p className="text-sm text-ink-muted">
           Ascend no usa cuentas, analíticas ni rastreadores. El análisis opcional envía la imagen,
-          el documento o el texto que elijas al proveedor de IA configurado. El dictado utiliza el
-          servicio de reconocimiento de tu navegador.
+          el documento o el texto que elijas al proveedor de IA configurado.
         </p>
       </Section>
 

@@ -19,6 +19,26 @@ export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
 
 export const MUSCLE_ORDER = Object.keys(MUSCLE_LABELS) as MuscleGroup[];
 
+const LOWER_BODY: MuscleGroup[] = ['cuadriceps', 'femoral', 'gluteo', 'gemelo'];
+const UPPER_BODY: MuscleGroup[] = [
+  'pecho',
+  'espalda',
+  'hombros',
+  'biceps',
+  'triceps',
+  'antebrazo',
+  'trapecio',
+];
+
+/** Nombre de cada lado según el músculo: brazo en tren superior, pierna en tren inferior. */
+export function sideLabels(muscle?: MuscleGroup): { right: string; left: string } {
+  if (muscle && LOWER_BODY.includes(muscle))
+    return { right: 'Pierna derecha', left: 'Pierna izquierda' };
+  if (muscle && UPPER_BODY.includes(muscle))
+    return { right: 'Brazo derecho', left: 'Brazo izquierdo' };
+  return { right: 'Lado derecho', left: 'Lado izquierdo' };
+}
+
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   barra: 'Barra libre',
   mancuerna: 'Mancuernas',
