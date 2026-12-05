@@ -22,14 +22,14 @@ import {
 } from './setPerformance';
 import type { SetLog, WeightUnit } from '@/lib/schema';
 
-const COLORS = ['#A6F23A', '#64D2FF', '#FFD60A', '#FF9F0A', '#FA114F', '#1EEAEF'];
+const COLORS = ['#FF8C42', '#4DA3FF', '#FFD055', '#3FD4B6', '#FF5C8A', '#A1A1A6'];
 const RANGES = [
   { value: '28', label: '4 sem' },
   { value: '84', label: '12 sem' },
   { value: 'all', label: 'Todo' },
 ] as const;
 const CHANGES: Record<SetChange, { label: string; style: string }> = {
-  progress: { label: 'Avance', style: 'text-brand-500' },
+  progress: { label: 'Avance', style: 'text-success' },
   regress: { label: 'Retroceso', style: 'text-danger-400' },
   same: { label: 'Igual', style: 'text-ink-muted' },
   mixed: { label: 'Mixto', style: 'text-macro-carbs' },
@@ -110,7 +110,7 @@ export function ExerciseDetailScreen() {
           {routineId ? (
             <>
               Solo {routine?.name ?? 'esta rutina'} ·{' '}
-              <Link className="text-brand-500" to={`/progreso/ejercicio/${exerciseId}`}>
+              <Link className="font-semibold text-ink" to={`/progreso/ejercicio/${exerciseId}`}>
                 Todas las rutinas
               </Link>
             </>
@@ -373,7 +373,7 @@ function OverloadCard({ overload, unit }: { overload: OverloadSummary; unit: Wei
           <p
             className={`text-xl font-semibold ${
               overload.trend === 'up'
-                ? 'text-brand-500'
+                ? 'text-success'
                 : overload.trend === 'down'
                   ? 'text-danger-400'
                   : 'text-ink'

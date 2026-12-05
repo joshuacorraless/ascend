@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ascend">
-  <rect width="512" height="512" rx="118" fill="#3C3C3C" />
-  <g>
-    <rect x="77" y="288" width="64" height="128" rx="26" fill="#FF8787" />
-    <rect x="175" y="213" width="64" height="203" rx="26" fill="#FFD43B" />
-    <rect x="273" y="139" width="64" height="277" rx="26" fill="#4DABF7" />
-    <rect x="371" y="64" width="64" height="352" rx="26" fill="#51CF66" />
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C2C2E" />
+      <stop offset="1" stop-color="#0A0A0B" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="115" fill="url(#bg)" />
+  <g fill="none" stroke-width="41" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="161,361 256,266 351,361" stroke="#6E6E73" />
+    <polyline points="161,247 256,151 351,247" stroke="#F5F5F7" />
   </g>
 </svg>

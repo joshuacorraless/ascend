@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  // Tema único oscuro inspirado en iOS: negro, grises del sistema y un único acento lima.
+  // Tema único oscuro inspirado en iOS: negro, grises del sistema e interacción en blanco.
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -19,21 +19,24 @@ export default {
           faint: '#86868B', // terciario / metadatos
         },
 
-        // Acento único de interacción: botones, enlaces, pestaña activa, estados hechos.
+        // Interacción monocroma: botones, enlaces, pestaña activa, estados hechos.
         brand: {
-          500: '#A6F23A',
-          600: '#A6F23A',
-          700: '#8FD62A',
+          500: '#F5F5F7',
+          600: '#F5F5F7',
+          700: '#D1D1D6',
         },
+
+        // Cambio positivo en métricas (sube la fuerza, se cumple una meta).
+        success: '#30D158',
 
         // Paleta de datos; espejo de src/lib/palette.ts para estilos en JS.
         macro: {
-          cal: '#FA114F',
-          protein: '#A6F23A',
-          carbs: '#FFD60A',
-          fat: '#64D2FF',
-          water: '#1EEAEF',
-          sleep: '#FF9F0A',
+          cal: '#FF8C42',
+          protein: '#FF5C8A',
+          carbs: '#FFD055',
+          fat: '#3FD4B6',
+          water: '#4DA3FF',
+          sleep: '#5AC8FA',
         },
 
         // Acciones destructivas
@@ -112,6 +115,10 @@ export default {
           from: { transform: 'scale(0.94)', opacity: '0' },
           to: { transform: 'none', opacity: '1' },
         },
+        drop: {
+          from: { transform: 'translateY(-130%)', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
+        },
         rise: {
           from: { transform: 'translateY(12px)', opacity: '0' },
           to: { transform: 'none', opacity: '1' },
@@ -122,6 +129,7 @@ export default {
         'fade-in': 'fade-in 0.3s ease-out both',
         'sheet-up': 'sheet-up 0.5s ease-ascend both',
         pop: 'pop 0.35s ease-ascend both',
+        drop: 'drop 0.5s ease-ascend both',
         rise: 'rise 0.5s ease-ascend both',
         // Sin relleno hacia adelante: al terminar no deja transform y no altera los position: fixed.
         page: 'rise 0.5s ease-ascend backwards',

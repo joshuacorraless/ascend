@@ -58,10 +58,7 @@ export function ExerciseLibrary() {
             />
             Archivados
           </label>
-          <button
-            className="text-base font-medium text-brand-500"
-            onClick={() => setCreating(true)}
-          >
+          <button className="text-base font-semibold text-ink" onClick={() => setCreating(true)}>
             Nuevo
           </button>
         </div>

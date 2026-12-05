@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-50 flex flex-col items-center gap-2 px-4"
         role="status"
         aria-live="polite"
       >
@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <button
             key={t.id}
             onClick={() => remove(t.id)}
-            className="pointer-events-auto flex w-full max-w-sm glass animate-pop items-center gap-3 rounded-full px-5 py-3.5 text-left text-sm font-medium text-ink shadow-lift transition active:scale-[0.97]"
+            className="pointer-events-auto flex w-full max-w-sm glass animate-drop items-center gap-3 rounded-full px-5 py-3.5 text-left text-sm font-medium text-ink shadow-lift transition active:scale-[0.97]"
           >
             <span
               className={cn(

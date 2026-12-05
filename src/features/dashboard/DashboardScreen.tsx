@@ -95,7 +95,7 @@ export function DashboardScreen() {
           to="/suplementos"
           meta={`${suppDone} de ${data.supplementsToday.length}`}
         >
-          <div className="-mx-1 mt-1">
+          <div className="-mx-1">
             {data.supplementsToday.map((s) => (
               <SupplementItem key={s.supplement.id} status={s} dateKey={dateKey} />
             ))}
@@ -114,7 +114,16 @@ export function DashboardScreen() {
   );
 }
 
-// Anillos concéntricos de las tres metas del día, con la leyenda al lado.
+interface RingItem {
+  label: string;
+  color: string;
+  track: string;
+  p: MacroProgress;
+  unit: string;
+  format?: (value: number) => string;
+}
+
+// Dos grupos de anillos lado a lado: energía e hidratación, y los tres macros.
 function DailyRings({ data, volumeUnit }: { data: DashboardData; volumeUnit: 'ml' | 'l' }) {
   const navigate = useNavigate();
   const goal = data.goal;
@@ -122,114 +131,118 @@ function DailyRings({ data, volumeUnit }: { data: DashboardData; volumeUnit: 'ml
     return (
       <section className="card">
         <p className="text-base text-ink-muted">Sin metas diarias.</p>
-        <button className="mt-3 text-base text-brand-500" onClick={() => navigate('/ajustes')}>
+        <button
+          className="mt-3 text-base font-semibold text-ink"
+          onClick={() => navigate('/ajustes')}
+        >
           Definir metas
         </button>
       </section>
     );
   }
-  const cal = macroProgress(data.macros.calories, goal.calories);
-  const protein = macroProgress(data.macros.protein, goal.protein);
-  const water = macroProgress(data.waterMl, goal.waterMl);
-  const carbs = macroProgress(data.macros.carbs, goal.carbs);
-  const fat = macroProgress(data.macros.fat, goal.fat);
+
+  const energy: RingItem[] = [
+    {
+      label: 'Calorías',
+      color: PALETTE.calories,
+      track: 'stroke-macro-cal/20',
+      p: macroProgress(data.macros.calories, goal.calories),
+      unit: 'kcal',
+    },
+    {
+      label: 'Agua',
+      color: PALETTE.water,
+      track: 'stroke-macro-water/20',
+      p: macroProgress(data.waterMl, goal.waterMl),
+      unit: volumeUnit === 'l' ? 'L' : 'ml',
+      format: (ml) => `${round(volumeToDisplay(ml, volumeUnit), 2)}`,
+    },
+  ];
+  const macros: RingItem[] = [
+    {
+      label: 'Proteína',
+      color: PALETTE.protein,
+      track: 'stroke-macro-protein/20',
+      p: macroProgress(data.macros.protein, goal.protein),
+      unit: 'g',
+    },
+    {
+      label: 'Carbohidratos',
+      color: PALETTE.carbs,
+      track: 'stroke-macro-carbs/20',
+      p: macroProgress(data.macros.carbs, goal.carbs),
+      unit: 'g',
+    },
+    {
+      label: 'Grasas',
+      color: PALETTE.fat,
+      track: 'stroke-macro-fat/20',
+      p: macroProgress(data.macros.fat, goal.fat),
+      unit: 'g',
+    },
+  ];
 
   return (
     <button
       onClick={() => navigate('/alimentacion')}
-      className="card block w-full text-left transition duration-300 ease-ascend active:scale-[0.98]"
+      className="card grid w-full grid-cols-2 gap-4 text-left transition duration-300 ease-ascend active:scale-[0.98]"
     >
-      <div className="flex items-center gap-6">
-        <div className="relative grid h-[140px] w-[140px] shrink-0 place-items-center">
-          <Ring p={cal} size={140} color={PALETTE.calories} track="stroke-macro-cal/25" />
-          <Ring p={protein} size={110} color={PALETTE.protein} track="stroke-macro-protein/25" />
-          <Ring p={water} size={80} color={PALETTE.water} track="stroke-macro-water/25" />
-        </div>
-        <div className="min-w-0 space-y-2.5">
-          <Legend label="Calorías" color={PALETTE.calories} p={cal} unit="kcal" />
-          <Legend label="Proteína" color={PALETTE.protein} p={protein} unit="g" />
-          <Legend
-            label="Agua"
-            color={PALETTE.water}
-            p={water}
-            unit={volumeUnit === 'l' ? 'L' : 'ml'}
-            format={(ml) => `${round(volumeToDisplay(ml, volumeUnit), 2)}`}
-          />
-        </div>
-      </div>
-      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
-        <MacroLine label="Carbohidratos" p={carbs} />
-        <MacroLine label="Grasas" p={fat} />
-      </div>
+      <RingGroup items={energy} />
+      <RingGroup items={macros} />
     </button>
   );
 }
 
-function Ring({
-  p,
-  size,
-  color,
-  track,
-}: {
-  p: MacroProgress;
-  size: number;
-  color: string;
-  track: string;
-}) {
+const RING_SIZE = 116;
+const RING_STROKE = 11;
+const RING_GAP = 2;
+
+function RingGroup({ items }: { items: RingItem[] }) {
   return (
-    <ProgressRing
-      percent={p.percent}
-      size={size}
-      strokeWidth={13}
-      color={color}
-      trackClassName={track}
-      className="!absolute"
-      ariaLabel={`${Math.round(p.percent)} por ciento`}
-    />
+    <div className="flex flex-col items-center">
+      <div
+        className="relative grid shrink-0 place-items-center"
+        style={{ width: RING_SIZE, height: RING_SIZE }}
+      >
+        {items.map((item, i) => (
+          <ProgressRing
+            key={item.label}
+            percent={item.p.percent}
+            size={RING_SIZE - i * 2 * (RING_STROKE + RING_GAP)}
+            strokeWidth={RING_STROKE}
+            color={item.color}
+            trackClassName={item.track}
+            className="!absolute"
+            ariaLabel={`${item.label}: ${Math.round(item.p.percent)} por ciento`}
+          />
+        ))}
+      </div>
+      <div className="mt-4 w-full space-y-2">
+        {items.map((item) => (
+          <Legend key={item.label} item={item} />
+        ))}
+      </div>
+    </div>
   );
 }
 
-function Legend({
-  label,
-  color,
-  p,
-  unit,
-  format,
-}: {
-  label: string;
-  color: string;
-  p: MacroProgress;
-  unit?: string;
-  format?: (value: number) => string;
-}) {
-  const show = format ?? ((v: number) => `${round(v)}`);
+function Legend({ item }: { item: RingItem }) {
+  const show = item.format ?? ((v: number) => `${round(v)}`);
   return (
     <div>
-      <p className="text-sm font-medium text-ink">{label}</p>
-      <p className="nums text-xl font-semibold leading-6" style={{ color }}>
-        {show(p.consumed)}
-        <span className="text-sm font-medium">
-          /{show(p.target)}
-          {unit ? ` ${unit}` : ''}
+      <p className="text-xs text-ink-muted">{item.label}</p>
+      <p className="nums text-base font-semibold leading-5" style={{ color: item.color }}>
+        {show(item.p.consumed)}
+        <span className="text-xs font-medium">
+          {' '}
+          / {show(item.p.target)} {item.unit}
         </span>
       </p>
     </div>
   );
 }
 
-function MacroLine({ label, p }: { label: string; p: MacroProgress }) {
-  return (
-    <div>
-      <p className="text-sm text-ink-muted">{label}</p>
-      <p className="nums text-base font-semibold text-ink">
-        {round(p.consumed)}
-        <span className="font-normal text-ink-muted"> / {round(p.target)} g</span>
-      </p>
-    </div>
-  );
-}
-
-// Tarjeta de resumen al estilo de Salud: título, metadato con chevron y el valor grande debajo.
+// Tarjeta de resumen al estilo de Salud: título, metadato con chevron y el valor debajo.
 function Tile({
   title,
   to,
@@ -250,13 +263,13 @@ function Tile({
         onClick={() => navigate(to)}
         className="flex w-full items-center justify-between gap-3 text-left"
       >
-        <span className="text-base font-semibold text-ink">{title}</span>
+        <span className="text-sm font-semibold text-ink-muted">{title}</span>
         <span className="flex items-center gap-2 text-sm text-ink-faint">
           {meta}
           <Caret dir="right" />
         </span>
       </button>
-      <div className="mt-2 flex items-end justify-between gap-3">
+      <div className="mt-1.5 flex items-center justify-between gap-3">
         <div className="min-w-0">{children}</div>
         {action}
       </div>
@@ -266,10 +279,7 @@ function Tile({
 
 function TileAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      onClick={onClick}
-      className="shrink-0 rounded-full bg-white/[0.08] px-4 py-1.5 text-sm font-semibold text-brand-500 transition active:scale-95"
-    >
+    <button onClick={onClick} className="btn-glass !min-h-[36px] shrink-0 !px-4 !text-sm">
       {children}
     </button>
   );
@@ -278,8 +288,8 @@ function TileAction({ onClick, children }: { onClick: () => void; children: Reac
 function Value({ main, detail }: { main: string; detail?: string | undefined }) {
   return (
     <p className="nums truncate">
-      <span className="text-2xl font-semibold text-ink">{main}</span>
-      {detail && <span className="ml-2 text-base text-ink-muted">{detail}</span>}
+      <span className="text-xl font-semibold text-ink">{main}</span>
+      {detail && <span className="ml-2 text-sm text-ink-muted">{detail}</span>}
     </p>
   );
 }
@@ -295,21 +305,16 @@ function TrainingSummary({ data }: { data: DashboardData }) {
     return (
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-2xl font-semibold text-ink">{data.activeSession.name}</p>
-          <p className="text-sm text-brand-500">En curso</p>
+          <p className="truncate text-lg font-semibold text-ink">{data.activeSession.name}</p>
+          <p className="text-sm text-success">En curso</p>
         </div>
-        <button
-          className="btn-primary shrink-0"
-          onClick={() => navigate(`/entrenamiento/sesion/${id}`)}
-        >
-          Continuar
-        </button>
+        <TileAction onClick={() => navigate(`/entrenamiento/sesion/${id}`)}>Continuar</TileAction>
       </div>
     );
   }
   if (data.routinesToday.length > 0) {
     return (
-      <p className="truncate text-2xl font-semibold text-ink">
+      <p className="truncate text-lg font-semibold text-ink">
         {data.routinesToday.map((r) => r.name).join(', ')}
       </p>
     );

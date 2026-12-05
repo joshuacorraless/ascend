@@ -112,7 +112,7 @@ export function RoutineProgressScreen() {
         </div>
         {average !== undefined && (
           <div className="grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
-            <Stat label="Subieron" value={count('up')} className="text-brand-500" />
+            <Stat label="Subieron" value={count('up')} className="text-success" />
             <Stat label="Igual" value={count('same')} className="text-ink" />
             <Stat label="Bajaron" value={count('down')} className="text-danger-400" />
           </div>
@@ -165,7 +165,9 @@ export function RoutineProgressScreen() {
                         <Sparkline
                           values={overload.series}
                           color={
-                            change !== undefined && change < -0.005 ? '#FF453A' : PALETTE.accent
+                            change !== undefined && change < -0.005
+                              ? PALETTE.negative
+                              : PALETTE.positive
                           }
                         />
                         {change !== undefined && (

@@ -1,5 +1,5 @@
-// Genera los íconos PNG de la PWA (emblema de barras sobre el gris de la app)
-// sin dependencias nativas. Uso: node scripts/generate-icons.mjs
+// Genera los íconos PNG de la PWA (dos chevrones ascendentes sobre negro) sin
+// dependencias nativas. Uso: node scripts/generate-icons.mjs
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -8,39 +8,47 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = resolve(__dirname, '../public/icons');
 
-// Barras en coordenadas normalizadas 0..1, mismas proporciones que el SVG de la marca.
-const BARS = [
-  { x: 0.15, top: 0.5625, color: [255, 135, 135] }, // rojo
-  { x: 0.34167, top: 0.41667, color: [255, 212, 59] }, // amarillo
-  { x: 0.53333, top: 0.27083, color: [77, 171, 247] }, // azul
-  { x: 0.725, top: 0.125, color: [81, 207, 102] }, // verde
+// Geometría en coordenadas 0..1 a escala 1; mismo dibujo que public/favicon.svg.
+const CHEVRONS = [
+  { points: [[0.2, 0.47], [0.5, 0.17], [0.8, 0.47]], color: [245, 245, 247] }, // blanco
+  { points: [[0.2, 0.83], [0.5, 0.53], [0.8, 0.83]], color: [110, 110, 115] }, // gris
 ];
-const BAR_W = 0.125;
-const BASE = 0.8125;
+const STROKE = 0.13;
+const BG_TOP = [44, 44, 46];
+const BG_BOTTOM = [10, 10, 11];
 
-const BG = [60, 60, 60]; // #3c3c3c gris de la app
+function distanceToSegment(px, py, [ax, ay], [bx, by]) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 function renderRGBA(size, markScale) {
   const data = Buffer.alloc(size * size * 4);
   const s = (v) => (v - 0.5) * markScale + 0.5; // escala alrededor del centro
-  const bars = BARS.map((b) => ({
-    x0: s(b.x),
-    x1: s(b.x + BAR_W),
-    y0: s(b.top),
-    y1: s(BASE),
-    color: b.color,
-  }));
+  const chevrons = CHEVRONS.map((c) => ({ ...c, points: c.points.map(([x, y]) => [s(x), s(y)]) }));
+  const half = (STROKE * markScale) / 2;
+  const px = 1 / size;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
+      const nx = (x + 0.5) / size;
+      const ny = (y + 0.5) / size;
+      let color = mix(BG_TOP, BG_BOTTOM, ny);
+      // Orden inverso: el chevron blanco queda encima del gris.
+      for (const c of [...chevrons].reverse()) {
+        const [a, b, d] = c.points;
+        const dist = Math.min(distanceToSegment(nx, ny, a, b), distanceToSegment(nx, ny, b, d));
+        const coverage = Math.max(0, Math.min(1, (half - dist) / px + 0.5)); // antialias de 1 px
+        if (coverage > 0) color = mix(color, c.color, coverage);
+      }
       const idx = (y * size + x) * 4;
-      const nx = x / Math.max(1, size - 1);
-      const ny = y / Math.max(1, size - 1);
-      const bar = bars.find((b) => nx >= b.x0 && nx <= b.x1 && ny >= b.y0 && ny <= b.y1);
-      const color = bar ? bar.color : BG;
-      data[idx] = color[0];
-      data[idx + 1] = color[1];
-      data[idx + 2] = color[2];
+      data[idx] = Math.round(color[0]);
+      data[idx + 1] = Math.round(color[1]);
+      data[idx + 2] = Math.round(color[2]);
       data[idx + 3] = 255; // full-bleed: sin transparencia (iOS lo enmascara)
     }
   }
@@ -97,11 +105,11 @@ function encodePNG(size, rgba) {
 }
 
 const targets = [
-  { file: 'icon-192.png', size: 192, scale: 0.72 },
-  { file: 'icon-512.png', size: 512, scale: 0.72 },
-  { file: 'maskable-512.png', size: 512, scale: 0.55 }, // más padding por la zona segura
-  { file: 'apple-touch-icon-180.png', size: 180, scale: 0.72 },
-  { file: 'favicon-32.png', size: 32, scale: 0.78 },
+  { file: 'icon-192.png', size: 192, scale: 0.62 },
+  { file: 'icon-512.png', size: 512, scale: 0.62 },
+  { file: 'maskable-512.png', size: 512, scale: 0.5 }, // más padding por la zona segura
+  { file: 'apple-touch-icon-180.png', size: 180, scale: 0.62 },
+  { file: 'favicon-32.png', size: 32, scale: 0.8 },
 ];
 
 mkdirSync(OUT_DIR, { recursive: true });

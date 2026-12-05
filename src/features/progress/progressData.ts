@@ -84,5 +84,5 @@ export const changeColor = (change: number | undefined) =>
   change === undefined || Math.abs(change) < SAME_MARGIN
     ? 'text-ink-muted'
     : change > 0
-      ? 'text-brand-500'
+      ? 'text-success'
       : 'text-danger-400';

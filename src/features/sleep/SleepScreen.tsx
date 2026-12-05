@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -165,45 +165,39 @@ function SleepForm({ dateKey }: { dateKey: string }) {
 
   return (
     <section className="card space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-ink">Registrar</h2>
-        <input
-          type="date"
-          aria-label="Día en que despertaste"
-          className="rounded-full bg-inset px-3.5 py-1.5 text-sm text-ink outline-none"
-          value={date}
-          max={dateKey}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="label" htmlFor="sleep-bed">
-            Me dormí
-          </label>
+      <h2 className="text-lg font-semibold text-ink">Registrar</h2>
+      <div className="divide-y divide-line overflow-hidden rounded-xl bg-inset">
+        <FieldRow label="Fecha" htmlFor="sleep-date">
+          <input
+            id="sleep-date"
+            type="date"
+            className={PILL}
+            value={date}
+            max={dateKey}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+          />
+        </FieldRow>
+        <FieldRow label="Me dormí" htmlFor="sleep-bed">
           <input
             id="sleep-bed"
             type="time"
-            className="input nums"
+            className={PILL}
             value={bedtime}
             onChange={(e) => setBedtime(e.target.value)}
           />
-        </div>
-        <div>
-          <label className="label" htmlFor="sleep-wake">
-            Me desperté
-          </label>
+        </FieldRow>
+        <FieldRow label="Me desperté" htmlFor="sleep-wake">
           <input
             id="sleep-wake"
             type="time"
-            className="input nums"
+            className={PILL}
             value={wakeTime}
             onChange={(e) => setWakeTime(e.target.value)}
           />
-        </div>
+        </FieldRow>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <p className="nums text-sm text-ink-muted">
+        <p className="nums text-base text-ink-muted">
           {valid ? formatSleepDuration(sleepMinutes(bedtime, wakeTime)) : 'Horas incompletas'}
         </p>
         <button className="btn-primary" onClick={save} disabled={!valid}>
@@ -211,6 +205,29 @@ function SleepForm({ dateKey }: { dateKey: string }) {
         </button>
       </div>
     </section>
+  );
+}
+
+// Valor editable en cápsula, como las filas de "Añadir datos" de Salud.
+const PILL =
+  'nums w-36 shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-center text-base text-ink outline-none focus:ring-2 focus:ring-white/30';
+
+function FieldRow({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+      <label htmlFor={htmlFor} className="text-base text-ink">
+        {label}
+      </label>
+      {children}
+    </div>
   );
 }
 

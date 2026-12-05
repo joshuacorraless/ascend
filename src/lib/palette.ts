@@ -1,11 +1,13 @@
 // Colores de datos para estilos en JS (anillos, barras, gráficos). Espejo de `macro` en tailwind.config.js.
 export const PALETTE = {
-  accent: '#A6F23A',
-  calories: '#FA114F',
-  protein: '#A6F23A',
-  carbs: '#FFD60A',
-  fat: '#64D2FF',
-  water: '#1EEAEF',
-  sleep: '#FF9F0A',
+  accent: '#F5F5F7',
+  positive: '#30D158',
+  negative: '#FF453A',
+  calories: '#FF8C42',
+  protein: '#FF5C8A',
+  carbs: '#FFD055',
+  fat: '#3FD4B6',
+  water: '#4DA3FF',
+  sleep: '#5AC8FA',
   neutral: '#8E8E93',
 } as const;
