@@ -61,7 +61,7 @@ export function SleepScreen() {
         </p>
         {last ? (
           <>
-            <p className="nums mt-2 text-[2rem] font-semibold leading-tight text-ink">
+            <p className="nums mt-2 text-[1.75rem] font-semibold leading-tight text-ink">
               {formatSleepDuration(sleepMinutes(last.bedtime, last.wakeTime))}
             </p>
             <p className="nums mt-1 text-base text-ink-muted">
@@ -104,7 +104,7 @@ export function SleepScreen() {
           <h2 className="px-1 text-base font-semibold text-ink">Noches</h2>
           <ul className="card-flush divide-y divide-line">
             {[...list].reverse().map((e) => (
-              <li key={e.id} className="flex items-center gap-3 px-5 py-3.5">
+              <li key={e.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-medium text-ink">
                     {formatKeyRelative(e.localDate, settings.timeZone)}

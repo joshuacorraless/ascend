@@ -119,7 +119,7 @@ function TrainingProgress() {
               <li key={r.id}>
                 <button
                   onClick={() => navigate(`/progreso/rutina/${r.id}`)}
-                  className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition active:bg-white/[0.04]"
+                  className="flex w-full items-center gap-4 px-4 py-3 text-left transition active:bg-white/[0.04]"
                 >
                   <span
                     className={cn(

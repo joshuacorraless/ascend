@@ -17,7 +17,8 @@ const GROUPS = [
   [{ to: '/ajustes', label: 'Ajustes' }],
 ] as const;
 
-// Menú desplegable de iOS: reemplaza la barra de pestañas para que nada tape el contenido.
+// Menú desplegable al estilo de iOS actual: nace del botón y lo cubre, panel de vidrio con
+// esquinas amplias y filas sin separadores. Reemplaza la barra de pestañas.
 export function NavMenu() {
   const navigate = useNavigate();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -51,7 +52,7 @@ export function NavMenu() {
   const toggle = () => {
     if (open) return close();
     const rect = trigger.current!.getBoundingClientRect();
-    setAnchor({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
+    setAnchor({ top: rect.top, right: window.innerWidth - rect.right });
   };
 
   return (
@@ -61,31 +62,24 @@ export function NavMenu() {
         onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="h-[34px] rounded-full bg-white/[0.1] px-4 text-sm font-semibold text-ink transition duration-300 ease-ascend active:scale-95"
+        className="h-8 rounded-full bg-white/[0.1] px-3.5 text-sm font-semibold text-ink ring-1 ring-inset ring-white/[0.06] transition duration-300 ease-ascend active:scale-95"
       >
         Menú
       </button>
       {anchor &&
         createPortal(
           <div className="fixed inset-0 z-40">
-            <div className="absolute inset-0 animate-fade-in bg-black/30" onClick={close} />
+            <div className="absolute inset-0" onClick={close} />
             <div
               ref={menu}
               role="menu"
               aria-label="Secciones"
-              className="absolute w-60 origin-top-right animate-menu overflow-hidden rounded-[14px] bg-[rgb(40_40_42/0.78)] shadow-lift ring-1 ring-white/[0.06] backdrop-blur-2xl backdrop-saturate-150"
+              className="absolute w-[15.5rem] origin-top-right animate-menu rounded-[26px] bg-[rgb(38_38_40/0.66)] p-1.5 shadow-[0_24px_60px_-10px_rgb(0_0_0/0.75)] ring-1 ring-inset ring-white/[0.1] backdrop-blur-[30px] backdrop-saturate-[1.8]"
               style={{ top: anchor.top, right: anchor.right }}
             >
               {GROUPS.map((group, g) => (
-                <div
-                  key={g}
-                  role="group"
-                  className={
-                    g > 0
-                      ? 'divide-y divide-white/[0.08] border-t-[6px] border-black/25'
-                      : 'divide-y divide-white/[0.08]'
-                  }
-                >
+                <div key={g} role="group">
+                  {g > 0 && <div role="separator" className="mx-3.5 my-1.5 h-px bg-white/[0.12]" />}
                   {group.map(({ to, label }) => (
                     <button
                       key={to}
@@ -94,7 +88,7 @@ export function NavMenu() {
                         setAnchor(null);
                         navigate(to);
                       }}
-                      className="flex h-11 w-full items-center px-4 text-left text-base text-ink outline-none transition-colors focus-visible:bg-white/[0.1] active:bg-white/[0.12]"
+                      className="flex h-11 w-full items-center rounded-[18px] px-3.5 text-left text-base text-ink outline-none transition-colors duration-150 focus-visible:bg-white/[0.1] active:bg-white/[0.14]"
                     >
                       {label}
                     </button>

@@ -18,7 +18,7 @@ export function MacrosOverview({ goal, consumed }: { goal: NutritionGoal; consum
   const fat = macroProgress(consumed.fat, goal.fat);
 
   return (
-    <section className="card grid grid-cols-2 gap-4">
+    <section className="card grid grid-cols-2 gap-4 p-5">
       <RingGroup
         items={[
           {

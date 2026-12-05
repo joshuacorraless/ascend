@@ -30,7 +30,7 @@ export function DateNav({ dateKey, onChange, timeZone, max }: DateNavProps) {
         onClick={() => max && onChange(max)}
         className="flex flex-col items-center px-2 leading-tight"
       >
-        <span className="text-sm font-semibold capitalize text-ink">
+        <span className="text-sm font-semibold text-ink first-letter:uppercase">
           {formatKeyRelative(dateKey, timeZone)}
         </span>
         <span className="nums text-xs text-ink-muted">{formatKeyShort(dateKey)}</span>

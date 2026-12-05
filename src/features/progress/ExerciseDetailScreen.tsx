@@ -269,7 +269,7 @@ export function ExerciseDetailScreen() {
             <ul className="space-y-3">
               {[...sessions].reverse().map((session) => (
                 <li key={session.sessionId} className="card !p-4">
-                  <p className="mb-3 text-sm font-semibold capitalize text-ink">
+                  <p className="mb-3 text-sm font-semibold text-ink first-letter:uppercase">
                     {formatKeyRelative(session.date, settings.timeZone)}
                     {session.startedAt &&
                       ` · ${localTime(new Date(session.startedAt), settings.timeZone)}`}
@@ -396,7 +396,7 @@ function OverloadCard({ overload, unit }: { overload: OverloadSummary; unit: Wei
       <p className="text-sm text-ink-muted">
         {overload.metric === 'oneRm' ? '1RM estimado' : 'Mejor serie'}
       </p>
-      <p className="nums mt-1 text-[2rem] font-semibold leading-tight text-ink">
+      <p className="nums mt-1 text-[1.75rem] font-semibold leading-tight text-ink">
         {overload.metric === 'oneRm' ? formatWeight(last, unit) : `${last} reps`}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4">

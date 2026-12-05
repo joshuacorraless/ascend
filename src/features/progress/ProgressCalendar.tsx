@@ -120,7 +120,9 @@ export function ProgressCalendar() {
           >
             <Caret dir="left" />
           </button>
-          <p className="font-semibold capitalize text-ink">{formatMonthKey(monthAnchor)}</p>
+          <p className="font-semibold text-ink first-letter:uppercase">
+            {formatMonthKey(monthAnchor)}
+          </p>
           <button
             className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-white/[0.06] hover:text-ink disabled:opacity-25"
             onClick={() => {
@@ -181,7 +183,9 @@ export function ProgressCalendar() {
       {/* Desglose del día seleccionado */}
       {selected && (
         <section className="card space-y-3">
-          <p className="font-semibold capitalize text-ink">{formatKeyHuman(selected)}</p>
+          <p className="font-semibold text-ink first-letter:uppercase">
+            {formatKeyHuman(selected)}
+          </p>
           {selectedStatus ? (
             <div className="space-y-2 text-sm">
               <Criterion ok={selectedStatus.macros} label="Macros (calorías y proteína)" />

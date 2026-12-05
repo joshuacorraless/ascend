@@ -67,7 +67,7 @@ export function WaterQuickAddModal({
     <Modal open={open} onClose={onClose} title="Agua">
       <div className="space-y-5">
         <div className="rounded-2xl bg-inset p-5 text-center">
-          <p className="nums text-[2rem] font-semibold leading-tight text-ink">
+          <p className="nums text-[1.75rem] font-semibold leading-tight text-ink">
             {formatVolume(total, settings.volumeUnit)}
           </p>
           <p className="eyebrow mt-1.5">

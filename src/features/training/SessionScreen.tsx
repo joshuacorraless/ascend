@@ -144,7 +144,7 @@ export function SessionScreen() {
   return (
     <div className="space-y-4">
       {/* Barra de navegación fija con las acciones; el título grande va debajo, como en iOS. */}
-      <nav className="sticky top-0 z-10 -mx-5 flex min-h-[3.25rem] items-center justify-between gap-3 border-b border-white/10 bg-black/70 px-5 py-2 pt-safe backdrop-blur-2xl backdrop-saturate-150">
+      <nav className="sticky top-0 z-10 -mx-5 flex min-h-[3.25rem] items-center justify-between gap-3 border-b border-white/10 bg-canvas px-5 py-2 pt-safe">
         <button
           onClick={() => navigate('/entrenamiento')}
           className="-ml-1 flex items-center gap-1.5 text-base text-brand-500 transition active:opacity-50"

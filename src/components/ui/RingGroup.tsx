@@ -54,7 +54,10 @@ function RingLegend({ item }: { item: RingItem }) {
   return (
     <div>
       <p className="text-xs text-ink-muted">{item.label}</p>
-      <p className="nums text-base font-semibold leading-5" style={{ color: item.color }}>
+      <p
+        className="nums text-[1.0625rem] font-semibold leading-5 tracking-[-0.022em]"
+        style={{ color: item.color }}
+      >
         {show(item.p.consumed)}
         <span className="text-xs font-medium">
           {' '}

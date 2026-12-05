@@ -14,10 +14,10 @@ export function AppShell() {
   const { pathname } = useLocation();
   return (
     <div className="app-canvas min-h-dvh">
-      {/* Fondo bajo la barra de estado de iOS: el contenido no se cruza con la hora al desplazarse. */}
+      {/* Fondo sólido bajo la barra de estado: el contenido no se cruza con la hora al desplazarse. */}
       <div
         aria-hidden
-        className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-black/80 backdrop-blur-xl"
+        className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-canvas"
       />
       <main className="mx-auto w-full max-w-2xl px-5 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-safe">
         <div key={pathname} className="animate-page">

@@ -47,7 +47,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       <div className="app-canvas grid min-h-dvh place-items-center">
         <div className="flex flex-col items-center gap-4 text-ink-muted">
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-line border-t-ink" />
-          <p className="text-sm tracking-wide">Cargando Ascend…</p>
+          <p className="text-sm">Cargando Ascend…</p>
         </div>
       </div>
     );

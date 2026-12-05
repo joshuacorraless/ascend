@@ -31,10 +31,10 @@ export function DashboardScreen() {
   const suppDone = data.supplementsToday.filter((s) => s.completed).length;
 
   return (
-    <div className="space-y-4 pb-2">
+    <div className="space-y-3 pb-2">
       <header className="pb-2 pt-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.02em] text-ink-muted">
+          <p className="text-sm font-semibold text-ink-muted first-letter:uppercase">
             {formatKeyHuman(dateKey)}
           </p>
           <NavMenu />
@@ -182,7 +182,7 @@ function DailyRings({ data, volumeUnit }: { data: DashboardData; volumeUnit: 'ml
   return (
     <button
       onClick={() => navigate('/alimentacion')}
-      className="card grid w-full grid-cols-2 gap-4 text-left transition duration-300 ease-ascend active:scale-[0.98]"
+      className="card grid w-full grid-cols-2 gap-4 p-5 text-left transition duration-300 ease-ascend active:scale-[0.98]"
     >
       <RingGroup items={energy} />
       <RingGroup items={macros} />
@@ -206,7 +206,7 @@ function Tile({
 }) {
   const navigate = useNavigate();
   return (
-    <section className="card !py-4">
+    <section className="card !py-3.5">
       <button
         onClick={() => navigate(to)}
         className="flex w-full items-center justify-between gap-3 text-left"
@@ -227,7 +227,7 @@ function Tile({
 
 function TileAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} className="btn-secondary !min-h-[34px] shrink-0 !px-4">
+    <button onClick={onClick} className="btn-secondary !min-h-[32px] shrink-0 !px-3.5">
       {children}
     </button>
   );
@@ -236,7 +236,7 @@ function TileAction({ onClick, children }: { onClick: () => void; children: Reac
 function Value({ main, detail }: { main: string; detail?: string | undefined }) {
   return (
     <p className="nums truncate">
-      <span className="text-xl font-semibold text-ink">{main}</span>
+      <span className="text-lg font-semibold text-ink">{main}</span>
       {detail && <span className="ml-2 text-sm text-ink-muted">{detail}</span>}
     </p>
   );
@@ -253,7 +253,7 @@ function TrainingSummary({ data }: { data: DashboardData }) {
     return (
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold text-ink">{data.activeSession.name}</p>
+          <p className="truncate text-base font-semibold text-ink">{data.activeSession.name}</p>
           <p className="text-sm text-success">En curso</p>
         </div>
         <TileAction onClick={() => navigate(`/entrenamiento/sesion/${id}`)}>Continuar</TileAction>
@@ -262,7 +262,7 @@ function TrainingSummary({ data }: { data: DashboardData }) {
   }
   if (data.routinesToday.length > 0) {
     return (
-      <p className="truncate text-lg font-semibold text-ink">
+      <p className="truncate text-base font-semibold text-ink">
         {data.routinesToday.map((r) => r.name).join(', ')}
       </p>
     );

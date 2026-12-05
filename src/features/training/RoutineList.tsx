@@ -230,7 +230,7 @@ function StartRow({
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center gap-4 px-5 py-4 text-left transition active:bg-white/[0.04]"
+      className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition active:bg-white/[0.04]"
     >
       <div className="min-w-0 flex-1">
         <p className="text-base font-semibold text-ink">{title}</p>

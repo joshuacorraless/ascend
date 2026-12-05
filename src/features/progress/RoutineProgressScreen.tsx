@@ -100,7 +100,7 @@ export function RoutineProgressScreen() {
           ) : (
             <>
               <p
-                className={`nums mt-1 text-[2rem] font-semibold leading-tight ${changeColor(average)}`}
+                className={`nums mt-1 text-[1.75rem] font-semibold leading-tight ${changeColor(average)}`}
               >
                 {formatChange(average)}
               </p>
@@ -143,7 +143,7 @@ export function RoutineProgressScreen() {
                     onClick={() =>
                       navigate(`/progreso/rutina/${routineId}/ejercicio/${exerciseId}`)
                     }
-                    className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition active:bg-white/[0.04]"
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition active:bg-white/[0.04]"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-base font-medium text-ink">

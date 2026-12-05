@@ -68,13 +68,13 @@ export default {
       fontSize: {
         '2xs': ['0.6875rem', { lineHeight: '0.8125rem', letterSpacing: '0.01em' }],
         xs: ['0.75rem', { lineHeight: '1rem', letterSpacing: '0' }],
-        sm: ['0.9375rem', { lineHeight: '1.25rem', letterSpacing: '-0.016em' }],
-        base: ['1.0625rem', { lineHeight: '1.5rem', letterSpacing: '-0.022em' }],
-        lg: ['1.25rem', { lineHeight: '1.5625rem', letterSpacing: '-0.012em' }],
-        xl: ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.012em' }],
-        '2xl': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.015em' }],
-        '3xl': ['2.125rem', { lineHeight: '2.5625rem', letterSpacing: '-0.02em' }],
-        '4xl': ['3rem', { lineHeight: '3.25rem', letterSpacing: '-0.025em' }],
+        sm: ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '-0.01em' }],
+        base: ['1rem', { lineHeight: '1.375rem', letterSpacing: '-0.02em' }],
+        lg: ['1.125rem', { lineHeight: '1.5rem', letterSpacing: '-0.015em' }],
+        xl: ['1.25rem', { lineHeight: '1.625rem', letterSpacing: '-0.015em' }],
+        '2xl': ['1.5rem', { lineHeight: '1.875rem', letterSpacing: '-0.018em' }],
+        '3xl': ['1.875rem', { lineHeight: '2.25rem', letterSpacing: '-0.022em' }],
+        '4xl': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.025em' }],
       },
 
       // SF no usa pesos Heavy en la interfaz: extrabold se limita a bold.
@@ -125,8 +125,8 @@ export default {
         },
         // Menú desplegable: crece desde el botón que lo abre, como los menús de iOS.
         menu: {
-          from: { transform: 'scale(0.6)', opacity: '0' },
-          to: { transform: 'none', opacity: '1' },
+          from: { transform: 'scale(0.35)', opacity: '0', filter: 'blur(6px)' },
+          to: { transform: 'none', opacity: '1', filter: 'none' },
         },
       },
 
@@ -136,7 +136,7 @@ export default {
         pop: 'pop 0.35s ease-ascend both',
         drop: 'drop 0.5s ease-ascend both',
         rise: 'rise 0.5s ease-ascend both',
-        menu: 'menu 0.4s ease-ascend both',
+        menu: 'menu 0.45s ease-ascend both',
         // Sin relleno hacia adelante: al terminar no deja transform y no altera los position: fixed.
         page: 'rise 0.5s ease-ascend backwards',
       },
