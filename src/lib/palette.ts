@@ -9,5 +9,6 @@ export const PALETTE = {
   fat: '#3FD4B6',
   water: '#4DA3FF',
   sleep: '#5AC8FA',
+  weight: '#4DA3FF',
   neutral: '#8E8E93',
 } as const;

@@ -4,11 +4,11 @@ import { useSettings } from '@/app/providers/settings';
 import { useToday } from '@/app/hooks/useToday';
 import { formatKeyHuman, formatKeyRelative } from '@/lib/datetime';
 import { formatVolume, formatWeight, round, volumeToDisplay } from '@/lib/units';
-import { formatSleepDuration, macroProgress, sleepMinutes, type MacroProgress } from '@/lib/domain';
+import { formatSleepDuration, macroProgress, sleepMinutes } from '@/lib/domain';
 import { PALETTE } from '@/lib/palette';
 import { cn } from '@/lib/cn';
 import { Caret } from '@/components/ui/Caret';
-import { ProgressRing } from '@/components/ui/ProgressRing';
+import { RingGroup, type RingItem } from '@/components/ui/RingGroup';
 import { useDashboard, type DashboardData, type SupplementStatus } from './useDashboard';
 import { WaterQuickAddModal } from '@/features/water/WaterQuickAddModal';
 import { WeightQuickAddModal } from '@/features/bodyweight/WeightQuickAddModal';
@@ -32,7 +32,9 @@ export function DashboardScreen() {
   return (
     <div className="space-y-4 pb-2">
       <header className="pb-2 pt-8">
-        <p className="eyebrow">{formatKeyHuman(dateKey)}</p>
+        <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.02em] text-ink-muted">
+          {formatKeyHuman(dateKey)}
+        </p>
         <h1 className="mt-1 text-3xl font-bold text-ink">Resumen</h1>
       </header>
 
@@ -114,15 +116,6 @@ export function DashboardScreen() {
   );
 }
 
-interface RingItem {
-  label: string;
-  color: string;
-  track: string;
-  p: MacroProgress;
-  unit: string;
-  format?: (value: number) => string;
-}
-
 // Dos grupos de anillos lado a lado: energía e hidratación, y los tres macros.
 function DailyRings({ data, volumeUnit }: { data: DashboardData; volumeUnit: 'ml' | 'l' }) {
   const navigate = useNavigate();
@@ -193,55 +186,6 @@ function DailyRings({ data, volumeUnit }: { data: DashboardData; volumeUnit: 'ml
   );
 }
 
-const RING_SIZE = 116;
-const RING_STROKE = 11;
-const RING_GAP = 2;
-
-function RingGroup({ items }: { items: RingItem[] }) {
-  return (
-    <div className="flex flex-col items-center">
-      <div
-        className="relative grid shrink-0 place-items-center"
-        style={{ width: RING_SIZE, height: RING_SIZE }}
-      >
-        {items.map((item, i) => (
-          <ProgressRing
-            key={item.label}
-            percent={item.p.percent}
-            size={RING_SIZE - i * 2 * (RING_STROKE + RING_GAP)}
-            strokeWidth={RING_STROKE}
-            color={item.color}
-            trackClassName={item.track}
-            className="!absolute"
-            ariaLabel={`${item.label}: ${Math.round(item.p.percent)} por ciento`}
-          />
-        ))}
-      </div>
-      <div className="mt-4 w-full space-y-2">
-        {items.map((item) => (
-          <Legend key={item.label} item={item} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Legend({ item }: { item: RingItem }) {
-  const show = item.format ?? ((v: number) => `${round(v)}`);
-  return (
-    <div>
-      <p className="text-xs text-ink-muted">{item.label}</p>
-      <p className="nums text-base font-semibold leading-5" style={{ color: item.color }}>
-        {show(item.p.consumed)}
-        <span className="text-xs font-medium">
-          {' '}
-          / {show(item.p.target)} {item.unit}
-        </span>
-      </p>
-    </div>
-  );
-}
-
 // Tarjeta de resumen al estilo de Salud: título, metadato con chevron y el valor debajo.
 function Tile({
   title,
@@ -279,7 +223,7 @@ function Tile({
 
 function TileAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} className="btn-glass !min-h-[36px] shrink-0 !px-4 !text-sm">
+    <button onClick={onClick} className="btn-secondary !min-h-[34px] shrink-0 !px-4">
       {children}
     </button>
   );

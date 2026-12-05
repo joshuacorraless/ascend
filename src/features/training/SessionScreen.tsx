@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Modal } from '@/components/ui/Modal';
 import { Caret } from '@/components/ui/Caret';
+import { SortableItem, SortableList } from '@/components/ui/Sortable';
+import { moveItem } from '@/components/ui/sortableUtils';
 import { useSettings } from '@/app/providers/settings';
 import { useToast } from '@/app/providers/toast';
 import { useConfirm } from '@/app/providers/confirm';
@@ -130,12 +132,13 @@ export function SessionScreen() {
     if (ok) await repos.workout.removeExerciseLog(log.id);
   };
 
-  const moveExercise = async (index: number, dir: -1 | 1) => {
-    const a = orderedLogs[index];
-    const b = orderedLogs[index + dir];
-    if (!a || !b) return;
-    await repos.workout.putExerciseLog(touch({ ...a, order: b.order }));
-    await repos.workout.putExerciseLog(touch({ ...b, order: a.order }));
+  const moveExercise = async (from: number, to: number) => {
+    const next = moveItem(orderedLogs, from, to);
+    await Promise.all(
+      next.map((log, order) =>
+        log.order === order ? null : repos.workout.putExerciseLog(touch({ ...log, order })),
+      ),
+    );
   };
 
   return (
@@ -143,7 +146,7 @@ export function SessionScreen() {
       <header className="sticky top-0 z-10 -mx-5 border-b border-white/10 bg-black/70 px-5 py-3 pt-safe backdrop-blur-2xl backdrop-saturate-150">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold text-ink">{session.name}</h1>
+            <h1 className="truncate text-base font-semibold text-ink">{session.name}</h1>
             <p className="nums text-xs text-ink-muted">
               {readOnly ? 'Completada' : formatDuration(elapsed)} · {doneSets}/{allSets.length}{' '}
               series completadas
@@ -182,21 +185,22 @@ export function SessionScreen() {
         </p>
       )}
 
-      {orderedLogs.map((log, i) => (
-        <ExerciseCard
-          key={log.id}
-          log={log}
-          sets={allSets.filter((s) => s.exerciseLogId === log.id)}
-          readOnly={readOnly || finishing}
-          isFirst={i === 0}
-          isLast={i === orderedLogs.length - 1}
-          onRemove={() => removeExercise(log)}
-          onMoveUp={() => moveExercise(i, -1)}
-          onMoveDown={() => moveExercise(i, 1)}
-          onDictate={() => setVoiceLogId(log.id)}
-          onPendingSave={trackSave}
-        />
-      ))}
+      <SortableList ids={orderedLogs.map((log) => log.id)} onMove={moveExercise}>
+        <div className="space-y-4">
+          {orderedLogs.map((log) => (
+            <SortableItem key={log.id} id={log.id} disabled={readOnly || finishing}>
+              <ExerciseCard
+                log={log}
+                sets={allSets.filter((s) => s.exerciseLogId === log.id)}
+                readOnly={readOnly || finishing}
+                onRemove={() => removeExercise(log)}
+                onDictate={() => setVoiceLogId(log.id)}
+                onPendingSave={trackSave}
+              />
+            </SortableItem>
+          ))}
+        </div>
+      </SortableList>
 
       {!readOnly && (
         <button className="btn-secondary w-full" onClick={() => setAddOpen(true)}>
@@ -229,22 +233,14 @@ function ExerciseCard({
   log,
   sets,
   readOnly,
-  isFirst,
-  isLast,
   onRemove,
-  onMoveUp,
-  onMoveDown,
   onDictate,
   onPendingSave,
 }: {
   log: ExerciseLog;
   sets: SetLog[];
   readOnly: boolean;
-  isFirst: boolean;
-  isLast: boolean;
   onRemove: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
   onDictate: () => void;
   onPendingSave: (save: Promise<unknown>) => void;
 }) {
@@ -313,22 +309,6 @@ function ExerciseCard({
         {!readOnly && (
           <>
             <UnitToggle unit={unit} onChange={setUnit} />
-            <button
-              className="grid h-8 w-8 place-items-center rounded-lg text-ink-muted transition hover:text-ink disabled:opacity-25"
-              onClick={onMoveUp}
-              disabled={isFirst}
-              aria-label="Subir"
-            >
-              <Caret dir="up" />
-            </button>
-            <button
-              className="grid h-8 w-8 place-items-center rounded-lg text-ink-muted transition hover:text-ink disabled:opacity-25"
-              onClick={onMoveDown}
-              disabled={isLast}
-              aria-label="Bajar"
-            >
-              <Caret dir="down" />
-            </button>
             <button
               className="rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition hover:text-danger-600"
               onClick={onRemove}

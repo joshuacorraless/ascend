@@ -113,7 +113,7 @@ export function BodyWeightScreen() {
                 <h2 className="text-base font-semibold text-ink">Evolución</h2>
                 <div className="flex items-center gap-3 text-xs text-ink-muted">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-brand-500" /> Peso
+                    <span className="h-2 w-2 rounded-full bg-macro-water" /> Peso
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="h-px w-3 bg-ink-faint" /> Media 7d
@@ -126,7 +126,7 @@ export function BodyWeightScreen() {
                 xFormatter={formatKeyShort}
                 unit={` ${unit}`}
                 lines={[
-                  { key: 'peso', name: 'Peso', color: PALETTE.accent },
+                  { key: 'peso', name: 'Peso', color: PALETTE.weight },
                   { key: 'media', name: 'Media 7d', color: PALETTE.neutral, dashed: true },
                 ]}
               />

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Switch } from '@/components/ui/Switch';
 import { Modal } from '@/components/ui/Modal';
 import { Field } from '@/components/ui/Field';
 import {
@@ -182,15 +183,13 @@ export function ExerciseFormModal({
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input
-            type="checkbox"
-            className="accent-ink"
-            checked={unilateral}
-            onChange={(e) => setUnilateral(e.target.checked)}
-          />
-          Ejercicio unilateral (un lado a la vez)
-        </label>
+        <div className="flex items-center justify-between gap-4 rounded-xl bg-inset px-4 py-3">
+          <div>
+            <p className="text-base text-ink">Unilateral</p>
+            <p className="text-xs text-ink-muted">Un lado a la vez</p>
+          </div>
+          <Switch label="Ejercicio unilateral" checked={unilateral} onChange={setUnilateral} />
+        </div>
 
         <Field label="Notas técnicas (opcional)" htmlFor="e-notes">
           <input

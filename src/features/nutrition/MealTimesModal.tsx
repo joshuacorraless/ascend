@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
-import { Caret } from '@/components/ui/Caret';
+import { SortableItem, SortableList } from '@/components/ui/Sortable';
+import { justDragged, moveItem } from '@/components/ui/sortableUtils';
 import { useSettings } from '@/app/providers/settings';
 import { useToast } from '@/app/providers/toast';
 import { mealsOf, newMealId } from './mealTypes';
@@ -11,6 +12,7 @@ export function MealTimesModal({ open, onClose }: { open: boolean; onClose: () =
   const { success } = useToast();
   const [meals, setMeals] = useState<MealDef[]>([]);
   const [newName, setNewName] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -28,16 +30,7 @@ export function MealTimesModal({ open, onClose }: { open: boolean; onClose: () =
   const rename = (i: number, name: string) =>
     setMeals((prev) => prev.map((m, idx) => (idx === i ? { ...m, name } : m)));
   const removeMeal = (i: number) => setMeals((prev) => prev.filter((_, idx) => idx !== i));
-  const move = (i: number, dir: -1 | 1) =>
-    setMeals((prev) => {
-      const j = i + dir;
-      if (j < 0 || j >= prev.length) return prev;
-      const next = [...prev];
-      const a = next[i]!;
-      next[i] = next[j]!;
-      next[j] = a;
-      return next;
-    });
+  const move = (from: number, to: number) => setMeals((prev) => moveItem(prev, from, to));
 
   const save = async () => {
     const cleaned = meals.map((m) => ({ ...m, name: m.name.trim() })).filter((m) => m.name);
@@ -51,7 +44,7 @@ export function MealTimesModal({ open, onClose }: { open: boolean; onClose: () =
     <Modal
       open={open}
       onClose={onClose}
-      title="Tiempos de comida"
+      title="Horarios de comida"
       footer={
         <button className="btn-primary w-full" onClick={save}>
           Guardar
@@ -60,50 +53,53 @@ export function MealTimesModal({ open, onClose }: { open: boolean; onClose: () =
     >
       <div className="space-y-4">
         <p className="text-sm text-ink-muted">
-          Estos son los apartados de tu diario. Añade los tuyos (pre-entreno, segunda cena…),
-          renómbralos o cámbialos de orden.
+          Son los apartados de tu diario. Mantén presionado uno para cambiarlo de lugar y toca su
+          nombre para renombrarlo.
         </p>
 
-        <div className="space-y-2">
-          {meals.map((m, i) => (
-            <div key={m.id} className="flex items-center gap-1.5">
-              <input
-                className="input flex-1"
-                value={m.name}
-                onChange={(e) => rename(i, e.target.value)}
-                aria-label="Nombre del tiempo de comida"
-              />
-              <button
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink-muted transition hover:text-ink disabled:opacity-25"
-                onClick={() => move(i, -1)}
-                disabled={i === 0}
-                aria-label="Subir"
-              >
-                <Caret dir="up" />
-              </button>
-              <button
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink-muted transition hover:text-ink disabled:opacity-25"
-                onClick={() => move(i, 1)}
-                disabled={i === meals.length - 1}
-                aria-label="Bajar"
-              >
-                <Caret dir="down" />
-              </button>
-              <button
-                className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition hover:text-danger-600 disabled:opacity-25"
-                onClick={() => removeMeal(i)}
-                disabled={meals.length <= 1}
-              >
-                Quitar
-              </button>
-            </div>
-          ))}
-        </div>
+        <SortableList ids={meals.map((m) => m.id)} onMove={move}>
+          <div className="divide-y divide-line overflow-hidden rounded-xl bg-inset">
+            {meals.map((m, i) => (
+              <SortableItem key={m.id} id={m.id} className="bg-inset">
+                <div className="flex items-center gap-3 py-1 pl-4 pr-2">
+                  {editing === m.id ? (
+                    <input
+                      autoFocus
+                      className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none"
+                      value={m.name}
+                      onChange={(e) => rename(i, e.target.value)}
+                      onBlur={() => setEditing(null)}
+                      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                      aria-label="Nombre del tiempo de comida"
+                    />
+                  ) : (
+                    <span
+                      className="min-w-0 flex-1 cursor-grab select-none truncate py-2.5 text-base text-ink"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => !justDragged() && setEditing(m.id)}
+                      onKeyDown={(e) => e.key === 'Enter' && setEditing(m.id)}
+                    >
+                      {m.name || 'Sin nombre'}
+                    </span>
+                  )}
+                  <button
+                    className="shrink-0 rounded-full px-3 py-1.5 text-sm text-ink-faint transition hover:text-danger-600 disabled:opacity-25"
+                    onClick={() => removeMeal(i)}
+                    disabled={meals.length <= 1}
+                  >
+                    Quitar
+                  </button>
+                </div>
+              </SortableItem>
+            ))}
+          </div>
+        </SortableList>
 
         <div className="flex items-end gap-2 border-t border-line pt-4">
           <input
             className="input flex-1"
-            placeholder="Nuevo tiempo (p. ej. Pre-entreno)"
+            placeholder="Nuevo horario"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => {

@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { SortableItem, SortableList } from '@/components/ui/Sortable';
+import { moveItem } from '@/components/ui/sortableUtils';
+import { Switch } from '@/components/ui/Switch';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/app/providers/toast';
 import { WEEKDAY_LABELS } from '@/lib/datetime';
@@ -321,240 +324,246 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
                     onChange={(event) => updateRoutine(r, { description: event.target.value })}
                   />
                 </label>
-                {routine.exercises.map((exercise, e) => (
-                  <div key={e} className="space-y-3 border-t border-line pt-4">
-                    <div className="flex items-center gap-2">
-                      <span className="nums text-sm text-ink-muted">{e + 1}.</span>
-                      <input
-                        className="input flex-1 font-medium"
-                        aria-label={`Ejercicio ${e + 1} de ${routine.name}`}
-                        value={exercise.name}
-                        maxLength={200}
-                        disabled={!!busy}
-                        onChange={(event) => updateExercise(r, e, { name: event.target.value })}
-                      />
-                    </div>
-                    {exercise.source && (
-                      <details className="text-xs text-ink-muted">
-                        <summary className="cursor-pointer">Ver texto original</summary>
-                        <p className="mt-2 whitespace-pre-wrap leading-relaxed">
-                          {exercise.source}
-                        </p>
-                      </details>
-                    )}
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      <NumberField
-                        label="Series"
-                        value={exercise.targetSets}
-                        max={20}
-                        disabled={!!busy || !!exercise.prescribedSets}
-                        onChange={(value) => updateExercise(r, e, { targetSets: value })}
-                      />
-                      {!exercise.prescribedSets && (
-                        <>
-                          <NumberField
-                            label="Reps mín."
-                            value={exercise.repRangeMin}
-                            max={100}
-                            disabled={!!busy}
-                            onChange={(value) => updateExercise(r, e, { repRangeMin: value })}
-                          />
-                          <NumberField
-                            label="Reps máx."
-                            value={exercise.repRangeMax}
-                            max={100}
-                            disabled={!!busy}
-                            onChange={(value) => updateExercise(r, e, { repRangeMax: value })}
-                          />
-                        </>
+                <SortableList
+                  ids={routine.exercises.map((_, e) => `${r}-${e}`)}
+                  onMove={(from, to) =>
+                    updateRoutine(r, { exercises: moveItem(routine.exercises, from, to) })
+                  }
+                >
+                  {routine.exercises.length > 1 && (
+                    <p className="text-xs text-ink-faint">
+                      Mantén presionado el número de un ejercicio para cambiarlo de lugar.
+                    </p>
+                  )}
+                  {routine.exercises.map((exercise, e) => (
+                    <SortableItem
+                      key={e}
+                      id={`${r}-${e}`}
+                      disabled={!!busy}
+                      className="space-y-3 border-t border-line bg-paper pt-4"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="nums w-6 shrink-0 cursor-grab select-none text-sm text-ink-muted">
+                          {e + 1}.
+                        </span>
+                        <input
+                          className="input flex-1 font-medium"
+                          aria-label={`Ejercicio ${e + 1} de ${routine.name}`}
+                          value={exercise.name}
+                          maxLength={200}
+                          disabled={!!busy}
+                          onChange={(event) => updateExercise(r, e, { name: event.target.value })}
+                        />
+                      </div>
+                      {exercise.source && (
+                        <details className="text-xs text-ink-muted">
+                          <summary className="cursor-pointer">Ver texto original</summary>
+                          <p className="mt-2 whitespace-pre-wrap leading-relaxed">
+                            {exercise.source}
+                          </p>
+                        </details>
                       )}
-                      <NumberField
-                        label="Descanso (s)"
-                        value={exercise.restSeconds}
-                        max={3600}
-                        min={0}
-                        disabled={!!busy}
-                        onChange={(value) => updateExercise(r, e, { restSeconds: value })}
-                      />
-                    </div>
-                    {!exercise.prescribedSets && (
-                      <FailureField
-                        value={exercise.toFailure}
-                        disabled={!!busy}
-                        onChange={(value) => updateExercise(r, e, { toFailure: value })}
-                      />
-                    )}
-                    {exercise.prescribedSets && (
-                      <div className="space-y-2 rounded-xl bg-inset p-3">
-                        <p className="text-xs font-semibold">Objetivo por serie</p>
-                        <p className="text-xs text-ink-muted">
-                          Para corregir la cantidad, añadí o quitá una serie aquí.
-                        </p>
-                        {exercise.prescribedSets.map((set, s) => {
-                          const updateSet = (patch: Partial<typeof set>) =>
-                            updateExercise(r, e, {
-                              prescribedSets: exercise.prescribedSets!.map((entry, i) =>
-                                i === s ? { ...entry, ...patch } : entry,
-                              ),
-                            });
-                          return (
-                            <div
-                              key={s}
-                              className="space-y-2 border-b border-line pb-3 last:border-0 last:pb-0"
-                            >
-                              <span className="text-xs font-semibold">Serie {s + 1}</span>
-                              <div className="grid grid-cols-2 gap-2">
-                                {
-                                  <>
-                                    <NumberField
-                                      label="Reps mín."
-                                      value={set.repRangeMin}
-                                      max={100}
-                                      disabled={!!busy}
-                                      onChange={(value) => updateSet({ repRangeMin: value })}
-                                    />
-                                    <NumberField
-                                      label="Reps máx."
-                                      value={set.repRangeMax}
-                                      max={100}
-                                      disabled={!!busy}
-                                      onChange={(value) => updateSet({ repRangeMax: value })}
-                                    />
-                                  </>
-                                }
-                              </div>
-                              <FailureField
-                                value={set.toFailure}
-                                disabled={!!busy}
-                                onChange={(value) => updateSet({ toFailure: value })}
-                              />
-                              <label className="block">
-                                <span className="label">Indicación de la serie {s + 1}</span>
-                                <input
-                                  className="input text-sm"
-                                  value={set.notes}
-                                  maxLength={1000}
-                                  disabled={!!busy}
-                                  onChange={(event) => updateSet({ notes: event.target.value })}
-                                />
-                              </label>
-                              <button
-                                className="text-xs font-medium text-ink-muted underline"
-                                disabled={!!busy || exercise.prescribedSets!.length <= 1}
-                                onClick={() =>
-                                  updateExercise(
-                                    r,
-                                    e,
-                                    editRoutineDocumentSets(exercise, { type: 'remove', index: s }),
-                                  )
-                                }
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <NumberField
+                          label="Series"
+                          value={exercise.targetSets}
+                          max={20}
+                          disabled={!!busy || !!exercise.prescribedSets}
+                          onChange={(value) => updateExercise(r, e, { targetSets: value })}
+                        />
+                        {!exercise.prescribedSets && (
+                          <>
+                            <NumberField
+                              label="Reps mín."
+                              value={exercise.repRangeMin}
+                              max={100}
+                              disabled={!!busy}
+                              onChange={(value) => updateExercise(r, e, { repRangeMin: value })}
+                            />
+                            <NumberField
+                              label="Reps máx."
+                              value={exercise.repRangeMax}
+                              max={100}
+                              disabled={!!busy}
+                              onChange={(value) => updateExercise(r, e, { repRangeMax: value })}
+                            />
+                          </>
+                        )}
+                        <NumberField
+                          label="Descanso (s)"
+                          value={exercise.restSeconds}
+                          max={3600}
+                          min={0}
+                          disabled={!!busy}
+                          onChange={(value) => updateExercise(r, e, { restSeconds: value })}
+                        />
+                      </div>
+                      {!exercise.prescribedSets && (
+                        <FailureField
+                          value={exercise.toFailure}
+                          disabled={!!busy}
+                          onChange={(value) => updateExercise(r, e, { toFailure: value })}
+                        />
+                      )}
+                      {exercise.prescribedSets && (
+                        <div className="space-y-2 rounded-xl bg-inset p-3">
+                          <p className="text-xs font-semibold">Objetivo por serie</p>
+                          <p className="text-xs text-ink-muted">
+                            Para corregir la cantidad, añadí o quitá una serie aquí.
+                          </p>
+                          {exercise.prescribedSets.map((set, s) => {
+                            const updateSet = (patch: Partial<typeof set>) =>
+                              updateExercise(r, e, {
+                                prescribedSets: exercise.prescribedSets!.map((entry, i) =>
+                                  i === s ? { ...entry, ...patch } : entry,
+                                ),
+                              });
+                            return (
+                              <div
+                                key={s}
+                                className="space-y-2 border-b border-line pb-3 last:border-0 last:pb-0"
                               >
-                                Quitar serie {s + 1}
-                              </button>
-                            </div>
-                          );
-                        })}
+                                <span className="text-xs font-semibold">Serie {s + 1}</span>
+                                <div className="grid grid-cols-2 gap-2">
+                                  {
+                                    <>
+                                      <NumberField
+                                        label="Reps mín."
+                                        value={set.repRangeMin}
+                                        max={100}
+                                        disabled={!!busy}
+                                        onChange={(value) => updateSet({ repRangeMin: value })}
+                                      />
+                                      <NumberField
+                                        label="Reps máx."
+                                        value={set.repRangeMax}
+                                        max={100}
+                                        disabled={!!busy}
+                                        onChange={(value) => updateSet({ repRangeMax: value })}
+                                      />
+                                    </>
+                                  }
+                                </div>
+                                <FailureField
+                                  value={set.toFailure}
+                                  disabled={!!busy}
+                                  onChange={(value) => updateSet({ toFailure: value })}
+                                />
+                                <label className="block">
+                                  <span className="label">Indicación de la serie {s + 1}</span>
+                                  <input
+                                    className="input text-sm"
+                                    value={set.notes}
+                                    maxLength={1000}
+                                    disabled={!!busy}
+                                    onChange={(event) => updateSet({ notes: event.target.value })}
+                                  />
+                                </label>
+                                <button
+                                  className="text-xs font-medium text-ink-muted underline"
+                                  disabled={!!busy || exercise.prescribedSets!.length <= 1}
+                                  onClick={() =>
+                                    updateExercise(
+                                      r,
+                                      e,
+                                      editRoutineDocumentSets(exercise, {
+                                        type: 'remove',
+                                        index: s,
+                                      }),
+                                    )
+                                  }
+                                >
+                                  Quitar serie {s + 1}
+                                </button>
+                              </div>
+                            );
+                          })}
+                          <button
+                            className="btn-secondary w-full text-sm"
+                            disabled={!!busy || exercise.prescribedSets.length >= 20}
+                            onClick={() =>
+                              updateExercise(
+                                r,
+                                e,
+                                editRoutineDocumentSets(exercise, { type: 'add' }),
+                              )
+                            }
+                          >
+                            Añadir serie
+                          </button>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="block">
+                          <span className="label">Equipo</span>
+                          <select
+                            className="input text-sm"
+                            value={exercise.equipment ?? ''}
+                            disabled={!!busy}
+                            onChange={(event) =>
+                              updateExercise(r, e, {
+                                equipment:
+                                  (event.target.value as RoutineDocumentExercise['equipment']) ||
+                                  null,
+                              })
+                            }
+                          >
+                            <option value="">Sin indicar · elegí uno</option>
+                            {Object.entries(EQUIPMENT_LABELS).map(([value, label]) => (
+                              <option key={value} value={value}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="label">Músculo</span>
+                          <select
+                            className="input text-sm"
+                            value={exercise.primaryMuscle ?? ''}
+                            disabled={!!busy}
+                            onChange={(event) =>
+                              updateExercise(r, e, {
+                                primaryMuscle:
+                                  (event.target
+                                    .value as RoutineDocumentExercise['primaryMuscle']) || null,
+                              })
+                            }
+                          >
+                            <option value="">Sin indicar</option>
+                            {Object.entries(MUSCLE_LABELS).map(([value, label]) => (
+                              <option key={value} value={value}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <label className="block">
+                        <span className="label">Técnica, esfuerzo y notas</span>
+                        <textarea
+                          className="input min-h-20 text-sm"
+                          value={exercise.notes}
+                          maxLength={4000}
+                          disabled={!!busy}
+                          onChange={(event) => updateExercise(r, e, { notes: event.target.value })}
+                        />
+                      </label>
+                      <div className="flex flex-wrap gap-3 text-xs font-medium text-ink-muted">
                         <button
-                          className="btn-secondary w-full text-sm"
-                          disabled={!!busy || exercise.prescribedSets.length >= 20}
+                          disabled={!!busy}
                           onClick={() =>
-                            updateExercise(r, e, editRoutineDocumentSets(exercise, { type: 'add' }))
+                            updateRoutine(r, {
+                              exercises: routine.exercises.filter((_, i) => i !== e),
+                            })
                           }
                         >
-                          Añadir serie
+                          Quitar ejercicio
                         </button>
                       </div>
-                    )}
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="block">
-                        <span className="label">Equipo</span>
-                        <select
-                          className="input text-sm"
-                          value={exercise.equipment ?? ''}
-                          disabled={!!busy}
-                          onChange={(event) =>
-                            updateExercise(r, e, {
-                              equipment:
-                                (event.target.value as RoutineDocumentExercise['equipment']) ||
-                                null,
-                            })
-                          }
-                        >
-                          <option value="">Sin indicar · elegí uno</option>
-                          {Object.entries(EQUIPMENT_LABELS).map(([value, label]) => (
-                            <option key={value} value={value}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="block">
-                        <span className="label">Músculo</span>
-                        <select
-                          className="input text-sm"
-                          value={exercise.primaryMuscle ?? ''}
-                          disabled={!!busy}
-                          onChange={(event) =>
-                            updateExercise(r, e, {
-                              primaryMuscle:
-                                (event.target.value as RoutineDocumentExercise['primaryMuscle']) ||
-                                null,
-                            })
-                          }
-                        >
-                          <option value="">Sin indicar</option>
-                          {Object.entries(MUSCLE_LABELS).map(([value, label]) => (
-                            <option key={value} value={value}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                    <label className="block">
-                      <span className="label">Técnica, esfuerzo y notas</span>
-                      <textarea
-                        className="input min-h-20 text-sm"
-                        value={exercise.notes}
-                        maxLength={4000}
-                        disabled={!!busy}
-                        onChange={(event) => updateExercise(r, e, { notes: event.target.value })}
-                      />
-                    </label>
-                    <div className="flex flex-wrap gap-3 text-xs font-medium text-ink-muted">
-                      <button
-                        disabled={!!busy || e === 0}
-                        onClick={() => {
-                          const next = [...routine.exercises];
-                          [next[e - 1], next[e]] = [next[e]!, next[e - 1]!];
-                          updateRoutine(r, { exercises: next });
-                        }}
-                      >
-                        Subir
-                      </button>
-                      <button
-                        disabled={!!busy || e === routine.exercises.length - 1}
-                        onClick={() => {
-                          const next = [...routine.exercises];
-                          [next[e + 1], next[e]] = [next[e]!, next[e + 1]!];
-                          updateRoutine(r, { exercises: next });
-                        }}
-                      >
-                        Bajar
-                      </button>
-                      <button
-                        disabled={!!busy}
-                        onClick={() =>
-                          updateRoutine(r, {
-                            exercises: routine.exercises.filter((_, i) => i !== e),
-                          })
-                        }
-                      >
-                        Quitar ejercicio
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                    </SortableItem>
+                  ))}
+                </SortableList>
                 <button
                   disabled={!!busy}
                   className="text-xs font-medium text-ink-muted underline"
@@ -583,16 +592,17 @@ export function RoutineImportModal({ onClose }: { onClose: () => void }) {
                 )}
               </div>
             )}
-            <label className="flex items-start gap-3 text-sm">
-              <input
-                className="mt-1 accent-ink"
-                type="checkbox"
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-inset px-4 py-3">
+              <span className="text-sm text-ink">
+                Revisé días, ejercicios, series y notas contra mi documento.
+              </span>
+              <Switch
+                label="Revisé la rutina"
                 checked={reviewed}
                 disabled={!!busy || issues.length > 0}
-                onChange={(event) => setReviewed(event.target.checked)}
+                onChange={setReviewed}
               />
-              <span>Revisé días, ejercicios, series y notas contra mi documento.</span>
-            </label>
+            </div>
           </>
         )}
       </div>

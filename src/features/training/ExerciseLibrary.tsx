@@ -49,15 +49,13 @@ export function ExerciseLibrary() {
       <div className="flex items-center justify-between">
         <p className="nums text-sm text-ink-muted">{filtered.length} ejercicios</p>
         <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <input
-              type="checkbox"
-              className="h-4 w-4"
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
-            />
+          <button
+            className={cn('chip', showArchived && 'chip-active')}
+            aria-pressed={showArchived}
+            onClick={() => setShowArchived((v) => !v)}
+          >
             Archivados
-          </label>
+          </button>
           <button className="text-base font-semibold text-ink" onClick={() => setCreating(true)}>
             Nuevo
           </button>

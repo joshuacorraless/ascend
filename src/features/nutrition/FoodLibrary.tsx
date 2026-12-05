@@ -103,15 +103,13 @@ export function FoodLibrary() {
             {tab === 'alimentos' ? 'Nuevo' : 'Nueva receta'}
           </button>
         </div>
-        <label className="flex items-center gap-2 text-xs text-ink-muted">
-          <input
-            type="checkbox"
-            className="accent-ink"
-            checked={showArchived}
-            onChange={(e) => setShowArchived(e.target.checked)}
-          />
+        <button
+          className={cn('chip', showArchived && 'chip-active')}
+          aria-pressed={showArchived}
+          onClick={() => setShowArchived((v) => !v)}
+        >
           Archivados
-        </label>
+        </button>
       </div>
 
       {tab === 'alimentos' ? (

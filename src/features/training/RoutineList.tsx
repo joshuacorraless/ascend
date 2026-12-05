@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { Caret } from '@/components/ui/Caret';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -124,31 +125,34 @@ export function RoutineList() {
         </button>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <button className="btn-primary" onClick={() => setCreating(true)}>
-          Nueva rutina
-        </button>
-        <button className="btn-secondary" onClick={() => setImporting(true)}>
-          Importar
-        </button>
-      </div>
+      <section className="card-flush divide-y divide-line">
+        <StartRow
+          title="Importar tu plan"
+          onClick={() => setImporting(true)}
+          description="Sube el PDF o la foto que te pasó tu entrenador, o pega el texto. La app separa los días, los ejercicios y las series, y antes de guardar puedes revisar y corregir cada detalle."
+        />
+        <StartRow
+          title="Crear desde cero"
+          onClick={() => setCreating(true)}
+          description="Elige ejercicios de tu biblioteca y define series, repeticiones y días."
+        />
+      </section>
 
-      <div className="flex justify-end">
-        <label className="flex items-center gap-2 text-sm text-ink-muted">
-          <input
-            type="checkbox"
-            className="h-4 w-4"
-            checked={showArchived}
-            onChange={(e) => setShowArchived(e.target.checked)}
-          />
-          Ver archivadas
-        </label>
+      <div className="flex items-center justify-between px-1 pt-2">
+        <h2 className="text-base font-semibold text-ink">Tus rutinas</h2>
+        <button
+          className={cn('chip', showArchived && 'chip-active')}
+          aria-pressed={showArchived}
+          onClick={() => setShowArchived((v) => !v)}
+        >
+          Archivadas
+        </button>
       </div>
 
       {(routines ?? []).length === 0 ? (
         <EmptyState
-          title="Sin rutinas"
-          description="Crea una o importa tu plan desde un PDF, una foto o texto."
+          title="Todavía no hay rutinas"
+          description="Importa tu plan o crea la primera desde cero."
         />
       ) : (
         <ul className="space-y-2.5">
@@ -211,5 +215,28 @@ export function RoutineList() {
       {edit && <RoutineEditorModal open onClose={() => setEdit(null)} initial={edit} />}
       {importing && <RoutineImportModal onClose={() => setImporting(false)} />}
     </div>
+  );
+}
+
+function StartRow({
+  title,
+  description,
+  onClick,
+}: {
+  title: string;
+  description: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex w-full items-center gap-4 px-5 py-4 text-left transition active:bg-white/[0.04]"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-base font-semibold text-ink">{title}</p>
+        <p className="mt-0.5 text-sm leading-snug text-ink-muted">{description}</p>
+      </div>
+      <Caret dir="right" className="shrink-0 text-ink-faint" />
+    </button>
   );
 }

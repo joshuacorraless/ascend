@@ -176,11 +176,11 @@ export function SettingsScreen() {
 
       <Section title="Objetivos diarios">
         {latestGoal ? (
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <Stat label="Calorías" value={`${latestGoal.calories} kcal`} />
-            <Stat label="Proteína" value={`${latestGoal.protein} g`} />
-            <Stat label="Carbohidratos" value={`${latestGoal.carbs} g`} />
-            <Stat label="Grasas" value={`${latestGoal.fat} g`} />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <Stat label="Calorías" value={latestGoal.calories} unit="kcal" />
+            <Stat label="Proteína" value={latestGoal.protein} unit="g" />
+            <Stat label="Carbohidratos" value={latestGoal.carbs} unit="g" />
+            <Stat label="Grasas" value={latestGoal.fat} unit="g" />
           </div>
         ) : (
           <p className="text-sm text-ink-muted">Aún no has definido objetivos.</p>
@@ -218,7 +218,7 @@ export function SettingsScreen() {
         </Row>
         <Row label="Zona horaria">
           <select
-            className="input max-w-[14rem]"
+            className="input w-auto max-w-[12rem] !py-2 text-sm"
             value={settings.timeZone}
             onChange={(e) => update({ timeZone: e.target.value })}
           >
@@ -305,17 +305,20 @@ export function SettingsScreen() {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm font-medium text-ink-soft">{label}</span>
+      <span className="whitespace-nowrap text-base text-ink">{label}</span>
       {children}
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, unit }: { label: string; value: number; unit: string }) {
   return (
-    <div className="rounded-xl bg-inset px-3.5 py-2.5">
-      <p className="eyebrow">{label}</p>
-      <p className="nums mt-1 font-semibold text-ink">{value}</p>
+    <div>
+      <p className="text-xs text-ink-muted">{label}</p>
+      <p className="nums text-base font-semibold leading-5 text-ink">
+        {value}
+        <span className="text-xs font-medium text-ink-muted"> {unit}</span>
+      </p>
     </div>
   );
 }

@@ -57,7 +57,7 @@ export function SimpleLineChart({
         <defs>
           {primary && (
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={primary.color} stopOpacity={0.16} />
+              <stop offset="0%" stopColor={primary.color} stopOpacity={0.28} />
               <stop offset="100%" stopColor={primary.color} stopOpacity={0} />
             </linearGradient>
           )}

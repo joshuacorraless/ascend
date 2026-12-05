@@ -100,7 +100,9 @@ export function RoutineProgressScreen() {
             </p>
           ) : (
             <>
-              <p className={`nums mt-1 text-4xl font-bold ${changeColor(average)}`}>
+              <p
+                className={`nums mt-1 text-[2rem] font-semibold leading-tight ${changeColor(average)}`}
+              >
                 {formatChange(average)}
               </p>
               <p className="mt-1 text-sm text-ink-muted">
@@ -128,7 +130,7 @@ export function RoutineProgressScreen() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-lg font-semibold text-ink">Ejercicios</h2>
+        <h2 className="px-1 text-base font-semibold text-ink">Ejercicios</h2>
         {rows.length === 0 ? (
           <p className="px-1 text-sm text-ink-muted">Esta rutina no tiene ejercicios.</p>
         ) : (

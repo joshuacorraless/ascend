@@ -109,7 +109,7 @@ function TrainingProgress() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-lg font-semibold text-ink">Rutinas</h2>
+        <h2 className="px-1 text-base font-semibold text-ink">Rutinas</h2>
         <ul className="card-flush divide-y divide-line">
           {routines.map((r) => {
             const stat = data?.byRoutine.get(r.id);
@@ -224,7 +224,7 @@ function BodyWeightProgress() {
             xFormatter={formatKeyShort}
             unit={` ${unit}`}
             lines={[
-              { key: 'peso', name: 'Peso', color: PALETTE.accent },
+              { key: 'peso', name: 'Peso', color: PALETTE.weight },
               { key: 'media', name: 'Media 7d', color: PALETTE.neutral, dashed: true },
             ]}
           />

@@ -61,7 +61,7 @@ export function SleepScreen() {
         </p>
         {last ? (
           <>
-            <p className="nums mt-2 text-4xl font-bold text-ink">
+            <p className="nums mt-2 text-[2rem] font-semibold leading-tight text-ink">
               {formatSleepDuration(sleepMinutes(last.bedtime, last.wakeTime))}
             </p>
             <p className="nums mt-1 text-base text-ink-muted">
@@ -77,7 +77,7 @@ export function SleepScreen() {
 
       <section className="card space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-ink">Resumen</h2>
+          <h2 className="text-base font-semibold text-ink">Resumen</h2>
           <SegmentedControl size="sm" value={range} onChange={setRange} options={[...RANGES]} />
         </div>
         {stats ? (
@@ -101,7 +101,7 @@ export function SleepScreen() {
 
       {list.length > 0 && (
         <section className="space-y-2">
-          <h2 className="px-1 text-lg font-semibold text-ink">Noches</h2>
+          <h2 className="px-1 text-base font-semibold text-ink">Noches</h2>
           <ul className="card-flush divide-y divide-line">
             {[...list].reverse().map((e) => (
               <li key={e.id} className="flex items-center gap-3 px-5 py-3.5">
@@ -165,7 +165,7 @@ function SleepForm({ dateKey }: { dateKey: string }) {
 
   return (
     <section className="card space-y-4">
-      <h2 className="text-lg font-semibold text-ink">Registrar</h2>
+      <h2 className="text-base font-semibold text-ink">Registrar</h2>
       <div className="divide-y divide-line overflow-hidden rounded-xl bg-inset">
         <FieldRow label="Fecha" htmlFor="sleep-date">
           <input
@@ -256,7 +256,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-sm text-ink-muted">{label}</p>
-      <p className="nums mt-0.5 text-lg font-semibold text-ink">{value}</p>
+      <p className="nums mt-0.5 text-base font-semibold text-ink">{value}</p>
     </div>
   );
 }

@@ -130,7 +130,7 @@ export function ExerciseDetailScreen() {
       ) : (
         <>
           <section className="card space-y-4">
-            <h2 className="text-lg font-semibold text-ink">Por serie</h2>
+            <h2 className="text-base font-semibold text-ink">Por serie</h2>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <SegmentedControl
                 size="sm"
@@ -226,7 +226,7 @@ export function ExerciseDetailScreen() {
 
           <section className="space-y-2.5">
             <div className="flex items-baseline justify-between px-1">
-              <h2 className="text-lg font-semibold text-ink">Sesiones</h2>
+              <h2 className="text-base font-semibold text-ink">Sesiones</h2>
               <span className="text-xs text-ink-muted">{sessions.length} registradas</span>
             </div>
             <ul className="space-y-3">
@@ -293,7 +293,7 @@ function Comparison({
   const rows = compareSessionSets(current, previous);
   return (
     <section className="card !px-4">
-      <h2 className="text-lg font-semibold text-ink">Última vs. anterior</h2>
+      <h2 className="text-base font-semibold text-ink">Última vs. anterior</h2>
       <p className="mt-1 text-xs leading-relaxed text-ink-muted">
         {previous
           ? `${sessionLabel(previous.sessionId)} → ${sessionLabel(current.sessionId)}`
@@ -359,7 +359,7 @@ function OverloadCard({ overload, unit }: { overload: OverloadSummary; unit: Wei
       <p className="text-sm text-ink-muted">
         {overload.metric === 'oneRm' ? '1RM estimado' : 'Mejor serie'}
       </p>
-      <p className="nums mt-1 text-4xl font-bold text-ink">
+      <p className="nums mt-1 text-[2rem] font-semibold leading-tight text-ink">
         {overload.metric === 'oneRm' ? formatWeight(last, unit) : `${last} reps`}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4">

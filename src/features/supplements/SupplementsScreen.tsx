@@ -146,15 +146,13 @@ export function SupplementsScreen() {
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-semibold text-ink">Mis suplementos</h2>
-          <label className="flex items-center gap-2 text-xs text-ink-muted">
-            <input
-              type="checkbox"
-              className="accent-ink"
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
-            />
-            Ver archivados
-          </label>
+          <button
+            className={cn('chip', showArchived && 'chip-active')}
+            aria-pressed={showArchived}
+            onClick={() => setShowArchived((v) => !v)}
+          >
+            Archivados
+          </button>
         </div>
         {(supplements ?? []).length === 0 ? (
           <EmptyState title="Sin suplementos" description="Agrega uno para marcarlo cada día." />

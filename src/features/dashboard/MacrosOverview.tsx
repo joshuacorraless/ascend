@@ -1,55 +1,16 @@
-import { ProgressRing } from '@/components/ui/ProgressRing';
-import { ProgressBar } from '@/components/ui/ProgressBar';
+import { RingGroup, type RingItem } from '@/components/ui/RingGroup';
 import { macroProgress, type MacroProgress } from '@/lib/domain';
-import { round } from '@/lib/units';
 import { PALETTE } from '@/lib/palette';
+import { round } from '@/lib/units';
 import type { Macros, NutritionGoal } from '@/lib/schema';
 
-const MACRO_COLORS = {
-  cal: PALETTE.calories,
-  protein: PALETTE.protein,
-  carbs: PALETTE.carbs,
-  fat: PALETTE.fat,
-} as const;
-
-function MacroRow({
-  label,
-  p,
-  unit,
-  color,
-}: {
-  label: string;
-  p: MacroProgress;
-  unit: string;
-  color: string;
-}) {
-  return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between text-sm">
-        <span className="flex items-center gap-2 font-semibold text-ink-soft">
-          <span
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: color }}
-            aria-hidden
-          />
-          {label}
-        </span>
-        <span className="nums text-ink-muted">
-          <span className="font-bold text-ink">{round(p.consumed)}</span>
-          {' / '}
-          {round(p.target)} {unit}
-          {p.over > 0 ? (
-            <span className="ml-1.5 font-semibold text-danger-400">+{p.over}</span>
-          ) : (
-            <span className="ml-1.5 text-ink-faint">·&nbsp;{p.remaining}</span>
-          )}
-        </span>
-      </div>
-      <ProgressBar percent={p.percent} over={p.over > 0} color={color} />
-    </div>
-  );
+function note(p: MacroProgress, unit: string): Pick<RingItem, 'note' | 'noteTone'> {
+  return p.over > 0
+    ? { note: `${round(p.over)} ${unit} de más`, noteTone: 'danger' }
+    : { note: `Faltan ${round(p.remaining)} ${unit}` };
 }
 
+// Mismo lenguaje visual que el resumen de Inicio: calorías a la izquierda, macros a la derecha.
 export function MacrosOverview({ goal, consumed }: { goal: NutritionGoal; consumed: Macros }) {
   const cal = macroProgress(consumed.calories, goal.calories);
   const protein = macroProgress(consumed.protein, goal.protein);
@@ -57,40 +18,47 @@ export function MacrosOverview({ goal, consumed }: { goal: NutritionGoal; consum
   const fat = macroProgress(consumed.fat, goal.fat);
 
   return (
-    <div className="card">
-      <div className="flex items-center gap-5">
-        <ProgressRing
-          percent={cal.percent}
-          over={cal.over > 0}
-          color={MACRO_COLORS.cal}
-          size={112}
-          strokeWidth={11}
-        >
-          <div className="text-center leading-none">
-            <p className="nums text-2xl font-extrabold text-ink">{round(cal.consumed)}</p>
-            <p className="eyebrow mt-1">de {round(cal.target)}</p>
-          </div>
-        </ProgressRing>
-        <div className="flex-1">
-          <p className="eyebrow">Calorías</p>
-          {cal.over > 0 ? (
-            <p className="mt-1 text-lg font-bold text-danger-400">
-              <span className="nums">{cal.over}</span> kcal de más
-            </p>
-          ) : (
-            <p className="mt-1 text-lg font-bold text-ink">
-              <span className="nums">{cal.remaining}</span>{' '}
-              <span className="text-sm font-medium text-ink-muted">kcal restantes</span>
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-6 space-y-4">
-        <MacroRow label="Proteína" p={protein} unit="g" color={MACRO_COLORS.protein} />
-        <MacroRow label="Carbohidratos" p={carbs} unit="g" color={MACRO_COLORS.carbs} />
-        <MacroRow label="Grasas" p={fat} unit="g" color={MACRO_COLORS.fat} />
-      </div>
-    </div>
+    <section className="card grid grid-cols-2 gap-4">
+      <RingGroup
+        items={[
+          {
+            label: 'Calorías',
+            color: PALETTE.calories,
+            track: 'stroke-macro-cal/20',
+            p: cal,
+            unit: 'kcal',
+            ...note(cal, 'kcal'),
+          },
+        ]}
+      />
+      <RingGroup
+        items={[
+          {
+            label: 'Proteína',
+            color: PALETTE.protein,
+            track: 'stroke-macro-protein/20',
+            p: protein,
+            unit: 'g',
+            ...note(protein, 'g'),
+          },
+          {
+            label: 'Carbohidratos',
+            color: PALETTE.carbs,
+            track: 'stroke-macro-carbs/20',
+            p: carbs,
+            unit: 'g',
+            ...note(carbs, 'g'),
+          },
+          {
+            label: 'Grasas',
+            color: PALETTE.fat,
+            track: 'stroke-macro-fat/20',
+            p: fat,
+            unit: 'g',
+            ...note(fat, 'g'),
+          },
+        ]}
+      />
+    </section>
   );
 }
