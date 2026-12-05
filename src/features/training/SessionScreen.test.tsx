@@ -120,8 +120,7 @@ describe('RIR manual de cada serie', () => {
     fireEvent.blur(input);
     fireEvent.click(screen.getByRole('button', { name: 'Serie 1 completada' }));
     fireEvent.click(screen.getByRole('button', { name: 'Finalizar' }));
-    // Finishing waits for every queued save; under a loaded parallel run that exceeds 1 s.
-    await screen.findByText('Entrenamiento', undefined, { timeout: 5000 });
+    await screen.findByText('Entrenamiento');
     expect(await getDb().setLogs.get(set.id)).toMatchObject({
       rir: 0,
       completed: true,

@@ -32,14 +32,15 @@ export function DashboardScreen() {
 
   return (
     <div className="space-y-3 pb-2">
-      <header className="pb-2 pt-4">
+      {/* Empieza por debajo del difuminado que iOS pone bajo la barra de estado. */}
+      <header className="pb-2 pt-9">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-ink-muted first-letter:uppercase">
-            {formatKeyHuman(dateKey)}
-          </p>
+          <h1 className="text-3xl font-bold text-ink">Resumen</h1>
           <NavMenu />
         </div>
-        <h1 className="mt-2 text-3xl font-bold text-ink">Resumen</h1>
+        <p className="mt-1 text-sm font-semibold text-ink-muted first-letter:uppercase">
+          {formatKeyHuman(dateKey)}
+        </p>
       </header>
 
       <DailyRings data={data} volumeUnit={settings.volumeUnit} />
