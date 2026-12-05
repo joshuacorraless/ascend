@@ -36,10 +36,12 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'rounded-lg font-medium transition duration-200 ease-ascend',
+              'rounded-full font-medium transition duration-300 ease-ascend',
               stretch && 'flex-1',
-              size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm',
-              active ? 'bg-ink text-canvas shadow-sm' : 'text-ink-muted hover:text-ink',
+              size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-1.5 text-sm',
+              active
+                ? 'bg-[#636366] text-ink shadow-[0_3px_8px_rgb(0_0_0/0.25)]'
+                : 'text-ink-muted hover:text-ink',
             )}
           >
             {opt.label}

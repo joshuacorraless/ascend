@@ -172,7 +172,7 @@ export function RecipeFormModal({
           )}
         </div>
 
-        <div className="rounded-xl border border-line bg-canvas p-3.5">
+        <div className="rounded-xl bg-inset p-3.5">
           <p className="eyebrow mb-2">Total receta</p>
           <MacroChips macros={total} />
           <p className="eyebrow mb-2 mt-3">Por porción</p>

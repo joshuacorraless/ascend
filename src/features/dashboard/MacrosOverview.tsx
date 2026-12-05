@@ -5,10 +5,10 @@ import { round } from '@/lib/units';
 import type { Macros, NutritionGoal } from '@/lib/schema';
 
 const MACRO_COLORS = {
-  cal: '#51CF66',
-  protein: '#FF8787',
-  carbs: '#FFD43B',
-  fat: '#4DABF7',
+  cal: '#30D158',
+  protein: '#FF375F',
+  carbs: '#FFD60A',
+  fat: '#64D2FF',
 } as const;
 
 function MacroRow({

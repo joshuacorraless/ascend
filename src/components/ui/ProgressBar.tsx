@@ -13,20 +13,20 @@ export function ProgressBar({
   percent,
   over = false,
   className,
-  color = '#E2E2E2',
+  color = '#F5F5F7',
 }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div
-      className={cn('h-2 w-full overflow-hidden rounded-full bg-inset', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-white/10', className)}
       role="progressbar"
       aria-valuenow={Math.round(percent)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full transition-[width] duration-700 ease-ascend"
-        style={{ width: `${clamped}%`, backgroundColor: over ? '#FA5252' : color }}
+        className="h-full rounded-full transition-[width] duration-1000 ease-ascend"
+        style={{ width: `${clamped}%`, backgroundColor: over ? '#FF453A' : color }}
       />
     </div>
   );

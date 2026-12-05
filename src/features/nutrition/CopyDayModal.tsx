@@ -84,7 +84,7 @@ export function CopyDayModal({
               return (
                 <div
                   key={meal.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-inset px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-ink">{meal.name}</p>

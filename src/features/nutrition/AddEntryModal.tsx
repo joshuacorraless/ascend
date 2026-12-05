@@ -148,7 +148,7 @@ export function AddEntryModal({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
-          <div className="rounded-xl border border-line bg-canvas p-3.5">
+          <div className="rounded-xl bg-inset p-3.5">
             <p className="mb-2 text-xs text-ink-muted">{describeAmount(selFood, amt)} aportan</p>
             <MacroChips macros={previewFoodMacros(selFood, amt)} />
           </div>
@@ -190,7 +190,7 @@ export function AddEntryModal({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
-          <div className="rounded-xl border border-line bg-canvas p-3.5">
+          <div className="rounded-xl bg-inset p-3.5">
             <MacroChips macros={preview} />
           </div>
         </div>

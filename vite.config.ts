@@ -104,8 +104,8 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           display: 'standalone',
           orientation: 'portrait',
-          theme_color: '#121A16',
-          background_color: '#121A16',
+          theme_color: '#000000',
+          background_color: '#000000',
           categories: ['health', 'fitness', 'lifestyle'],
           icons: [
             { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

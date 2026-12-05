@@ -178,7 +178,7 @@ export function RoutineList() {
                     )}
                     <p className="font-semibold leading-snug text-ink">{r.name}</p>
                     {r.active && !r.archived && r.daysOfWeek.includes(todayWeekday) && (
-                      <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
+                      <span className="shrink-0 rounded-full bg-brand-500/20 px-2 py-0.5 text-xs font-semibold text-brand-600">
                         Hoy
                       </span>
                     )}

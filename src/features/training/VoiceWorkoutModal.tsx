@@ -181,7 +181,7 @@ export function VoiceWorkoutModal({
         <p className="-mt-2 text-xs text-ink-muted">
           Dicta solo las series de {log?.exerciseName}. Para otro ejercicio, cambia la selección.
         </p>
-        <div className="rounded-2xl border border-line bg-canvas p-4">
+        <div className="rounded-2xl bg-inset p-4">
           <p className="text-sm leading-relaxed text-ink-soft">
             «170 libras, 8 reps, RIR cero. En la segunda, 7 reps con el mismo peso y RIR cero».
           </p>
@@ -255,7 +255,7 @@ export function VoiceWorkoutModal({
               </p>
             </div>
             {!!warnings.length && (
-              <ul className="space-y-1 rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink-muted">
+              <ul className="space-y-1 rounded-xl bg-inset p-3 text-xs leading-relaxed text-ink-muted">
                 {warnings.map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}

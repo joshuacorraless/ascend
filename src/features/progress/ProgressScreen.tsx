@@ -232,8 +232,8 @@ function BodyWeightProgress() {
             xFormatter={formatKeyShort}
             unit={` ${unit}`}
             lines={[
-              { key: 'peso', name: 'Peso', color: '#4DABF7' },
-              { key: 'media', name: 'Media 7d', color: '#8C8C8C', dashed: true },
+              { key: 'peso', name: 'Peso', color: '#0A84FF' },
+              { key: 'media', name: 'Media 7d', color: '#8E8E93', dashed: true },
             ]}
           />
         </section>

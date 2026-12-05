@@ -18,9 +18,9 @@ export function ActionButton({
       onClick={onClick}
       aria-pressed={ariaPressed}
       className={cn(
-        'rounded-lg border border-line bg-inset px-3 py-1.5 text-xs font-semibold text-ink-soft',
-        'transition duration-200 ease-ascend hover:border-ink-faint hover:bg-paper hover:text-ink active:scale-[0.97]',
-        ariaPressed && 'border-brand-500/60 bg-brand-500/15 text-brand-600',
+        'rounded-full border border-transparent bg-inset px-3.5 py-1.5 text-xs font-medium text-ink-soft',
+        'transition duration-300 ease-ascend hover:text-ink active:scale-[0.96]',
+        ariaPressed && 'bg-brand-500/20 text-brand-600',
         className,
       )}
     >

@@ -1,91 +1,100 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  // Tema único: gris carbón con datos en colores vivos.
+  // Tema único oscuro inspirado en iOS / apple.com: negro, grises del sistema y azul de acento.
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         // Superficies
-        canvas: '#121A16', // fondo de la app
-        paper: '#1B241F', // tarjetas / superficies elevadas
-        inset: '#151E19', // rieles / cajas hundidas
-        line: '#35433C', // bordes / separadores
+        canvas: '#000000', // fondo de la app
+        paper: '#1C1C1E', // tarjetas / hojas
+        inset: '#2C2C2E', // rellenos dentro de tarjetas
+        line: '#38383A', // separadores
 
         // Texto
         ink: {
-          DEFAULT: '#F2F4ED', // principal
-          soft: '#D4DDD5',
-          muted: '#ABB9AF', // secundario
-          faint: '#8F9F94', // terciario / metadatos
+          DEFAULT: '#F5F5F7', // principal
+          soft: '#D1D1D6',
+          muted: '#A1A1A6', // secundario
+          faint: '#86868B', // terciario / metadatos
         },
 
-        // Acento de marca / interacción
+        // Acento de interacción (azul del sistema)
         brand: {
-          50: '#e9fbf0',
-          100: '#cdf5dd',
-          200: '#a3ecc1',
-          300: '#72e0a0',
-          400: '#4dd488',
-          500: '#8DD9B0',
-          600: '#9DE2BA', // texto de enlaces / fondo de botón
-          700: '#33c178',
-          800: '#28a566',
-          900: '#218a55',
-          950: '#0f4d2e',
+          50: '#E8F2FF',
+          100: '#CCE4FF',
+          200: '#99C9FF',
+          300: '#66AEFF',
+          400: '#409CFF',
+          500: '#0A84FF', // rellenos, foco, estados activos
+          600: '#2997FF', // texto de enlaces
+          700: '#0071E3', // fondo de botón primario
+          800: '#0062C4',
+          900: '#004F9E',
+          950: '#002A52',
         },
 
-        // Paleta de datos (macros, gráficos, categorías)
+        // Paleta de datos (colores del sistema en modo oscuro)
         macro: {
-          cal: '#51CF66',
-          protein: '#FF8787',
-          carbs: '#FFD43B',
-          fat: '#4DABF7',
+          cal: '#30D158',
+          protein: '#FF375F',
+          carbs: '#FFD60A',
+          fat: '#64D2FF',
         },
 
         // Acciones destructivas
         danger: {
-          50: '#fff5f5',
-          200: '#ffc9c9',
-          400: '#ff8787',
-          500: '#fa5252',
-          600: '#f03e3e',
-          700: '#e03131',
+          50: '#2B1210',
+          200: '#5E211C',
+          400: '#FF6961',
+          500: '#FF453A',
+          600: '#FF453A',
+          700: '#FF6961',
         },
       },
 
       fontFamily: {
-        // Autohospedada para que la PWA funcione offline.
+        // SF Pro en dispositivos Apple; Inter (autohospedada) como equivalente en el resto.
         sans: [
-          '"Plus Jakarta Sans Variable"',
-          'system-ui',
           '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
+          '"Helvetica Neue"',
+          '"Inter Variable"',
           'Segoe UI',
           'sans-serif',
         ],
       },
 
+      // Escala de estilos de texto de iOS (caption, subheadline, body, title, large title).
       fontSize: {
-        '2xs': ['0.6875rem', { lineHeight: '1rem', letterSpacing: '0.06em' }],
-        xs: ['0.75rem', { lineHeight: '1.1rem' }],
-        sm: ['0.875rem', { lineHeight: '1.35rem' }],
-        base: ['1rem', { lineHeight: '1.55rem' }],
-        lg: ['1.125rem', { lineHeight: '1.6rem', letterSpacing: '-0.01em' }],
-        xl: ['1.375rem', { lineHeight: '1.7rem', letterSpacing: '-0.015em' }],
-        '2xl': ['1.75rem', { lineHeight: '2rem', letterSpacing: '-0.02em' }],
-        '3xl': ['2.125rem', { lineHeight: '2.35rem', letterSpacing: '-0.022em' }],
-        '4xl': ['2.75rem', { lineHeight: '2.9rem', letterSpacing: '-0.025em' }],
+        '2xs': ['0.6875rem', { lineHeight: '0.8125rem', letterSpacing: '0.01em' }],
+        xs: ['0.75rem', { lineHeight: '1rem', letterSpacing: '0' }],
+        sm: ['0.9375rem', { lineHeight: '1.25rem', letterSpacing: '-0.016em' }],
+        base: ['1.0625rem', { lineHeight: '1.5rem', letterSpacing: '-0.022em' }],
+        lg: ['1.25rem', { lineHeight: '1.5625rem', letterSpacing: '-0.012em' }],
+        xl: ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.012em' }],
+        '2xl': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.015em' }],
+        '3xl': ['2.125rem', { lineHeight: '2.5625rem', letterSpacing: '-0.02em' }],
+        '4xl': ['3rem', { lineHeight: '3.25rem', letterSpacing: '-0.025em' }],
+      },
+
+      // SF no usa pesos Heavy en la interfaz: extrabold se limita a bold.
+      fontWeight: {
+        extrabold: '700',
       },
 
       borderRadius: {
-        xl: '0.875rem',
-        '2xl': '1.125rem',
-        '3xl': '1.5rem',
+        lg: '0.625rem',
+        xl: '0.75rem',
+        '2xl': '1.25rem',
+        '3xl': '1.75rem',
       },
 
       boxShadow: {
-        // Elevación visible sobre fondo oscuro.
-        card: '0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 10px 24px -16px rgb(0 0 0 / 0.55)',
-        lift: '0 24px 60px -24px rgb(0 0 0 / 0.7)',
+        card: 'none',
+        lift: '0 30px 80px -20px rgb(0 0 0 / 0.8)',
       },
 
       letterSpacing: {
@@ -97,26 +106,31 @@ export default {
         'safe-bottom': 'env(safe-area-inset-bottom)',
       },
 
+      // Curva de las hojas y transiciones de iOS.
       transitionTimingFunction: {
-        ascend: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        ascend: 'cubic-bezier(0.32, 0.72, 0, 1)',
       },
 
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
-        'sheet-up': {
-          from: { transform: 'translateY(8%)', opacity: '0' },
-          to: { transform: 'translateY(0)', opacity: '1' },
+        'sheet-up': { from: { transform: 'translateY(100%)' }, to: { transform: 'none' } },
+        pop: {
+          from: { transform: 'scale(0.94)', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
         },
         rise: {
-          from: { transform: 'translateY(6px)', opacity: '0' },
-          to: { transform: 'translateY(0)', opacity: '1' },
+          from: { transform: 'translateY(12px)', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
         },
       },
 
       animation: {
-        'fade-in': 'fade-in 0.25s ease-ascend both',
-        'sheet-up': 'sheet-up 0.32s ease-ascend both',
-        rise: 'rise 0.4s ease-ascend both',
+        'fade-in': 'fade-in 0.3s ease-out both',
+        'sheet-up': 'sheet-up 0.5s ease-ascend both',
+        pop: 'pop 0.35s ease-ascend both',
+        rise: 'rise 0.5s ease-ascend both',
+        // Sin relleno hacia adelante: al terminar no deja transform y no altera los position: fixed.
+        page: 'rise 0.5s ease-ascend backwards',
       },
     },
   },

@@ -84,7 +84,7 @@ function useHabitsCalendar(monthAnchor: DateKey, timeZone: string): DayStatusMap
 
 // Mapa de hábitos en rampa de verde: lleno = todo cumplido.
 const LEVEL_CELL: Record<HabitLevel, string> = {
-  complete: 'bg-brand-500 text-[#10271b]',
+  complete: 'bg-brand-500 text-white',
   partial: 'bg-brand-500/30 text-ink',
   none: 'bg-inset text-ink-muted',
   empty: 'text-ink-faint',
@@ -111,7 +111,7 @@ export function ProgressCalendar() {
         {/* Navegación de mes */}
         <div className="flex items-center justify-between">
           <button
-            className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-canvas hover:text-ink"
+            className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-white/[0.06] hover:text-ink"
             onClick={() => {
               setSelected(null);
               setMonthAnchor((m) => addMonthsToKey(m, -1));
@@ -122,7 +122,7 @@ export function ProgressCalendar() {
           </button>
           <p className="font-semibold capitalize text-ink">{formatMonthKey(monthAnchor)}</p>
           <button
-            className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-canvas hover:text-ink disabled:opacity-25"
+            className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-white/[0.06] hover:text-ink disabled:opacity-25"
             onClick={() => {
               setSelected(null);
               setMonthAnchor((m) => addMonthsToKey(m, 1));
@@ -216,7 +216,7 @@ function Criterion({ ok, label }: { ok: boolean; label: string }) {
         )}
         aria-hidden
       >
-        {ok && <span className="h-1.5 w-1.5 rounded-full bg-canvas" />}
+        {ok && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
       </span>
       <span className={cn(ok ? 'font-medium text-ink' : 'text-ink-muted')}>{label}</span>
     </div>

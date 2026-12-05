@@ -32,7 +32,7 @@ function TextBtn({ children, onClick }: { children: React.ReactNode; onClick: ()
   return (
     <button
       onClick={onClick}
-      className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-canvas hover:text-ink"
+      className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-white/[0.06] hover:text-ink"
     >
       {children}
     </button>

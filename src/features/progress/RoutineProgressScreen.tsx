@@ -90,7 +90,7 @@ export function RoutineProgressScreen() {
       </section>
 
       {data.sessionCount === 0 && (
-        <p className="rounded-xl border border-dashed border-line p-5 text-sm text-ink-muted">
+        <p className="rounded-2xl bg-paper p-5 text-sm text-ink-muted">
           Tu primer entrenamiento completado aparecerá aquí.
         </p>
       )}

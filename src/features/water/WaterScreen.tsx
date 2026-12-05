@@ -68,7 +68,7 @@ export function WaterScreen() {
       <PageHeader eyebrow="Hidratación" title="Agua" />
 
       <section className="card flex flex-col items-center text-center">
-        <ProgressRing percent={percent} size={148} strokeWidth={12} color="#4DABF7">
+        <ProgressRing percent={percent} size={148} strokeWidth={12} color="#0A84FF">
           <div className="leading-none">
             <p className="nums text-2xl font-semibold text-ink">
               {formatVolume(total, settings.volumeUnit)}

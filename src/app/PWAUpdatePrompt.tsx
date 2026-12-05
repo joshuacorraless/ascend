@@ -16,7 +16,7 @@ export function PWAUpdatePrompt() {
 
   return (
     <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-5">
-      <div className="flex items-center gap-3 rounded-xl border border-line bg-paper px-4 py-3 shadow-lift">
+      <div className="glass flex animate-pop items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-lift">
         <span className="text-sm text-ink">Hay una nueva versión disponible.</span>
         <button
           className="btn-primary !min-h-0 px-3.5 py-2 text-xs"
@@ -25,7 +25,7 @@ export function PWAUpdatePrompt() {
           Actualizar
         </button>
         <button
-          className="text-sm font-medium text-ink-muted transition hover:text-ink"
+          className="pr-2 text-sm font-medium text-ink-muted transition hover:text-ink"
           onClick={() => setNeedRefresh(false)}
         >
           Después

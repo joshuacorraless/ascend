@@ -140,7 +140,7 @@ export function SessionScreen() {
 
   return (
     <div className="space-y-4">
-      <header className="sticky top-0 z-10 -mx-5 border-b border-line bg-canvas/90 px-5 py-3 pt-safe backdrop-blur-xl">
+      <header className="sticky top-0 z-10 -mx-5 border-b border-white/10 bg-black/70 px-5 py-3 pt-safe backdrop-blur-2xl backdrop-saturate-150">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="truncate text-lg font-semibold text-ink">{session.name}</h1>
@@ -342,7 +342,7 @@ function ExerciseCard({
       {!readOnly &&
         (log.trackingType === 'weight_reps' || log.trackingType === 'bodyweight_reps') && (
           <button
-            className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-medium text-ink transition hover:bg-canvas"
+            className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-inset px-4 text-sm font-medium text-ink transition hover:bg-white/[0.06]"
             onClick={onDictate}
           >
             <MicrophoneIcon /> Dictar series
@@ -350,7 +350,7 @@ function ExerciseCard({
         )}
 
       {prev && prev.length > 0 && (
-        <div className="mb-2.5 flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs text-ink-muted">
+        <div className="mb-2.5 flex items-center justify-between gap-2 rounded-lg bg-inset px-2.5 py-1.5 text-xs text-ink-muted">
           <span className="nums truncate">
             Anterior:{' '}
             {prev.map((s) => `${round(weightToDisplay(s.weightKg, unit), 1)}×${s.reps}`).join(', ')}
@@ -389,7 +389,7 @@ function ExerciseCard({
 
       {!readOnly && (
         <button
-          className="mt-2.5 w-full rounded-lg border border-dashed border-line py-2 text-xs font-medium text-ink-muted transition hover:border-ink-faint hover:text-ink"
+          className="mt-2.5 w-full rounded-full bg-white/[0.06] py-2.5 text-sm font-medium text-brand-600 transition active:scale-[0.98]"
           onClick={() => addSet(log, sets)}
         >
           Agregar serie
@@ -509,7 +509,7 @@ function SetRow({
         title={SET_TYPE_LABELS[set.setType]}
         className={cn(
           'nums grid h-8 w-8 place-items-center rounded-lg text-xs font-semibold transition',
-          special ? 'border border-ink bg-paper text-ink' : 'bg-canvas text-ink-soft',
+          special ? 'border border-ink bg-paper text-ink' : 'bg-inset text-ink-soft',
         )}
       >
         {typeBadge}
@@ -563,7 +563,7 @@ function SetRow({
           set.completed ? 'border-brand-500 bg-brand-500' : 'border-line',
         )}
       >
-        {set.completed && <span className="h-2 w-2 rounded-full bg-canvas" />}
+        {set.completed && <span className="h-2 w-2 rounded-full bg-white" />}
       </button>
       {rirError && (
         <p id={`rir-error-${set.id}`} role="alert" className="col-span-5 text-xs text-danger-600">

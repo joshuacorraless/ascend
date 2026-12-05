@@ -24,10 +24,11 @@ const ITEMS: NavItem[] = [
   },
 ];
 
+// Barra de pestañas flotante de vidrio: la pestaña activa se tiñe de azul sobre una cápsula.
 export function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-safe" aria-label="Navegación principal">
-      <ul className="mx-auto mb-3 flex max-w-md items-stretch justify-around rounded-2xl border border-line bg-paper/85 px-1.5 py-1.5 shadow-card backdrop-blur-xl">
+      <ul className="glass mx-auto mb-3 flex max-w-md items-stretch justify-around rounded-full p-1.5 shadow-lift">
         {ITEMS.map(({ to, label, end, icon }) => (
           <li key={to} className="flex-1">
             <NavLink
@@ -35,35 +36,25 @@ export function BottomNav() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl py-1.5 transition-colors',
-                  isActive && 'bg-brand-500/10',
+                  'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-full py-1.5',
+                  'transition duration-300 ease-ascend active:scale-90',
+                  isActive ? 'bg-white/10 text-brand-600' : 'text-ink-faint',
                 )
               }
             >
-              {({ isActive }) => (
-                <>
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={cn('h-5 w-5', isActive ? 'text-brand-500' : 'text-ink-faint')}
-                  >
-                    <path d={icon} />
-                  </svg>
-                  <span
-                    className={cn(
-                      'text-[11px] tracking-tight transition-colors duration-200',
-                      isActive ? 'font-semibold text-brand-500' : 'font-medium text-ink-faint',
-                    )}
-                  >
-                    {label}
-                  </span>
-                </>
-              )}
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-[22px] w-[22px]"
+              >
+                <path d={icon} />
+              </svg>
+              <span className="text-[10px] font-medium leading-3 tracking-normal">{label}</span>
             </NavLink>
           </li>
         ))}

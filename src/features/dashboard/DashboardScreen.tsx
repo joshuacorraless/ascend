@@ -29,11 +29,11 @@ function QuickAction({
   return (
     <button
       onClick={onClick}
-      className="group flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-paper p-3 text-center shadow-card transition duration-200 ease-ascend hover:bg-inset active:scale-[0.96]"
+      className="group flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl bg-paper p-3 text-center transition duration-300 ease-ascend hover:bg-inset active:scale-[0.94]"
     >
       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden />
-      <span className="text-sm font-bold text-ink">{label}</span>
-      <span className="eyebrow">{detail}</span>
+      <span className="text-sm font-semibold text-ink">{label}</span>
+      <span className="text-xs text-ink-faint">{detail}</span>
     </button>
   );
 }
@@ -56,7 +56,7 @@ function Card({
         {to ? (
           <button
             onClick={() => navigate(to)}
-            className="group flex items-center gap-1.5 text-base font-semibold text-ink"
+            className="group flex items-center gap-1.5 text-lg font-semibold text-ink"
           >
             {title}
             <Caret
@@ -65,7 +65,7 @@ function Card({
             />
           </button>
         ) : (
-          <h2 className="text-base font-semibold text-ink">{title}</h2>
+          <h2 className="text-lg font-semibold text-ink">{title}</h2>
         )}
         {action}
       </div>
@@ -79,7 +79,7 @@ function SupplementItem({ status, dateKey }: { status: SupplementStatus; dateKey
   return (
     <button
       onClick={() => setSupplementCompleted(supplement, dateKey, !completed)}
-      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-canvas"
+      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-white/[0.06]"
     >
       <span
         className={cn(
@@ -88,7 +88,7 @@ function SupplementItem({ status, dateKey }: { status: SupplementStatus; dateKey
         )}
         aria-hidden
       >
-        {completed && <span className="h-2 w-2 rounded-full bg-canvas" />}
+        {completed && <span className="h-2 w-2 rounded-full bg-white" />}
       </span>
       <span className="flex-1">
         <span
@@ -123,7 +123,7 @@ export function DashboardScreen() {
 
   return (
     <div className="space-y-5 pb-2">
-      <header className="pt-6">
+      <header className="pt-8">
         <p className="eyebrow">{formatKeyRelative(dateKey, settings.timeZone)}</p>
         <h1 className="mt-1.5 text-3xl font-extrabold lowercase text-ink first-letter:uppercase">
           {formatKeyHuman(dateKey)}
@@ -134,25 +134,25 @@ export function DashboardScreen() {
         <QuickAction
           label="Comida"
           detail="registrar"
-          color="#51CF66"
+          color="#30D158"
           onClick={() => navigate('/alimentacion')}
         />
         <QuickAction
           label="Agua"
           detail="sumar"
-          color="#4DABF7"
+          color="#0A84FF"
           onClick={() => setWaterOpen(true)}
         />
         <QuickAction
           label="Peso"
           detail="medir"
-          color="#FFD43B"
+          color="#FFD60A"
           onClick={() => setWeightOpen(true)}
         />
         <QuickAction
           label="Gym"
           detail="entrenar"
-          color="#FF8787"
+          color="#FF375F"
           onClick={() => navigate('/entrenamiento')}
         />
       </div>
@@ -188,7 +188,7 @@ export function DashboardScreen() {
           </p>
           <span className="nums eyebrow">{Math.min(100, Math.round(waterPct))}%</span>
         </div>
-        <ProgressBar percent={waterPct} color="#4DABF7" className="mt-3" />
+        <ProgressBar percent={waterPct} color="#0A84FF" className="mt-3" />
       </Card>
 
       <Card

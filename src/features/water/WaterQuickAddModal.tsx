@@ -65,14 +65,14 @@ export function WaterQuickAddModal({
   return (
     <Modal open={open} onClose={onClose} title="Agua">
       <div className="space-y-5">
-        <div className="rounded-2xl border border-line bg-canvas p-5 text-center">
+        <div className="rounded-2xl bg-inset p-5 text-center">
           <p className="nums text-3xl font-semibold text-ink">
             {formatVolume(total, settings.volumeUnit)}
           </p>
           <p className="eyebrow mt-1.5">
             de {formatVolume(target, settings.volumeUnit)} · {Math.round(percent)}%
           </p>
-          <ProgressBar percent={percent} color="#4DABF7" className="mt-4" />
+          <ProgressBar percent={percent} color="#0A84FF" className="mt-4" />
         </div>
 
         <div className="grid grid-cols-3 gap-2">

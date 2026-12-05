@@ -18,10 +18,10 @@ interface DateNavProps {
 export function DateNav({ dateKey, onChange, timeZone, max }: DateNavProps) {
   const atMax = max ? diffDaysKeys(dateKey, max) >= 0 : false;
   return (
-    <div className="flex items-center justify-between rounded-xl border border-line bg-paper p-1 shadow-card">
+    <div className="flex items-center justify-between rounded-full bg-paper p-1">
       <button
         onClick={() => onChange(addDaysToKey(dateKey, -1))}
-        className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-canvas hover:text-ink"
+        className="grid h-10 w-10 place-items-center rounded-full text-brand-600 transition hover:bg-inset active:scale-90"
         aria-label="Día anterior"
       >
         <Caret dir="left" />
@@ -38,7 +38,7 @@ export function DateNav({ dateKey, onChange, timeZone, max }: DateNavProps) {
       <button
         onClick={() => !atMax && onChange(addDaysToKey(dateKey, 1))}
         disabled={atMax}
-        className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition hover:bg-canvas hover:text-ink disabled:opacity-25"
+        className="grid h-10 w-10 place-items-center rounded-full text-brand-600 transition hover:bg-inset active:scale-90 disabled:opacity-25"
         aria-label="Día siguiente"
       >
         <Caret dir="right" />

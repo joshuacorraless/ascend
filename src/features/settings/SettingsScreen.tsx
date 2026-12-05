@@ -313,7 +313,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line bg-canvas px-3.5 py-2.5">
+    <div className="rounded-xl bg-inset px-3.5 py-2.5">
       <p className="eyebrow">{label}</p>
       <p className="nums mt-1 font-semibold text-ink">{value}</p>
     </div>

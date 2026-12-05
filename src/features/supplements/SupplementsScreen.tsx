@@ -78,7 +78,7 @@ export function SupplementsScreen() {
                 <button
                   key={s.id}
                   onClick={() => setSupplementCompleted(s, dateKey, !completed)}
-                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-canvas"
+                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-white/[0.06]"
                 >
                   <span
                     className={cn(
@@ -87,7 +87,7 @@ export function SupplementsScreen() {
                     )}
                     aria-hidden
                   >
-                    {completed && <span className="h-2 w-2 rounded-full bg-canvas" />}
+                    {completed && <span className="h-2 w-2 rounded-full bg-white" />}
                   </span>
                   <span className="flex-1">
                     <span
@@ -125,7 +125,7 @@ export function SupplementsScreen() {
                       d.scheduled === 0
                         ? 'border border-line text-ink-faint'
                         : ratio >= 1
-                          ? 'bg-brand-500 text-[#10271b]'
+                          ? 'bg-brand-500 text-white'
                           : ratio > 0
                             ? 'bg-brand-500/30 text-ink'
                             : 'bg-inset text-ink-muted',
@@ -176,13 +176,13 @@ export function SupplementsScreen() {
                 </div>
                 <div className="mt-3 flex justify-end gap-1 border-t border-line pt-2.5">
                   <button
-                    className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-canvas hover:text-ink"
+                    className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-white/[0.06] hover:text-ink"
                     onClick={() => setEdit(s)}
                   >
                     Editar
                   </button>
                   <button
-                    className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-canvas hover:text-ink"
+                    className="rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-white/[0.06] hover:text-ink"
                     onClick={() => repos.supplements.setArchived(s.id, !s.archived)}
                   >
                     {s.archived ? 'Restaurar' : 'Archivar'}

@@ -19,7 +19,7 @@ export function ProgressRing({
   size = 72,
   strokeWidth = 8,
   over = false,
-  color = '#F5F5F5',
+  color = '#F5F5F7',
   className,
   trackClassName,
   children,
@@ -44,7 +44,7 @@ export function ProgressRing({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className={cn('stroke-line', trackClassName)}
+          className={cn('stroke-white/10', trackClassName)}
         />
         <circle
           cx={size / 2}
@@ -55,8 +55,8 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          stroke={over ? '#FA5252' : color}
-          className="transition-[stroke-dashoffset] duration-700 ease-ascend"
+          stroke={over ? '#FF453A' : color}
+          className="transition-[stroke-dashoffset] duration-1000 ease-ascend"
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>

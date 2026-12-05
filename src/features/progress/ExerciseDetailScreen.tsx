@@ -20,7 +20,7 @@ import {
 } from './setPerformance';
 import type { SetLog, WeightUnit } from '@/lib/schema';
 
-const COLORS = ['#8DD9B0', '#7FB5F2', '#F3C979', '#D6A6F2', '#F1A6A6', '#77D4D1'];
+const COLORS = ['#30D158', '#0A84FF', '#FFD60A', '#FF9F0A', '#FF375F', '#64D2FF'];
 const RANGES = [
   { value: '28', label: '4 sem' },
   { value: '84', label: '12 sem' },
@@ -101,7 +101,7 @@ export function ExerciseDetailScreen() {
         <p className="mt-2 text-sm text-ink-muted">Peso, repeticiones y RIR, serie por serie.</p>
       </header>
       {routineId && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-paper px-4 py-3 text-xs">
           <span className="text-ink-muted">Solo {routine?.name ?? 'esta rutina'}</span>
           <Link className="font-semibold text-brand-500" to={`/progreso/ejercicio/${exerciseId}`}>
             Ver todas las rutinas

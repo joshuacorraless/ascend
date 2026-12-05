@@ -53,12 +53,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <button
             key={t.id}
             onClick={() => remove(t.id)}
-            className="pointer-events-auto flex w-full max-w-sm animate-rise items-start gap-3 rounded-xl border border-line bg-paper px-4 py-3.5 text-left text-sm font-medium text-ink shadow-lift transition hover:-translate-y-0.5"
+            className="pointer-events-auto flex w-full max-w-sm glass animate-pop items-center gap-3 rounded-full px-5 py-3.5 text-left text-sm font-medium text-ink shadow-lift transition active:scale-[0.97]"
           >
             <span
               className={cn(
-                'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full',
-                t.kind === 'success' && 'bg-brand-600',
+                'h-2 w-2 shrink-0 rounded-full',
+                t.kind === 'success' && 'bg-macro-cal',
                 t.kind === 'error' && 'bg-danger-500',
                 t.kind === 'info' && 'bg-ink-muted',
               )}

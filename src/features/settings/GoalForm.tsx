@@ -159,7 +159,7 @@ export function GoalForm({
               <input
                 key={`guided-${key}`}
                 id={key}
-                className="input bg-canvas"
+                className="input"
                 readOnly
                 value={guided.ok ? guided.plan[key] : ''}
                 placeholder="—"
@@ -178,7 +178,7 @@ export function GoalForm({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-line bg-canvas p-4" aria-live="polite">
+      <div className="rounded-2xl bg-inset p-4" aria-live="polite">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <p className="text-sm font-medium text-ink">Distribución de energía</p>
           <p className="nums text-xs text-ink-muted">

@@ -106,7 +106,7 @@ export function LabelScanModal({ open, onClose }: { open: boolean; onClose: () =
   };
 
   const photoReference = selectedImage && (
-    <details className="rounded-xl border border-line bg-canvas p-3.5" open>
+    <details className="rounded-xl bg-inset p-3.5" open>
       <summary className="cursor-pointer text-sm font-medium text-ink">Consultar etiqueta</summary>
       <img
         src={selectedImage.dataUrl}
@@ -135,7 +135,7 @@ export function LabelScanModal({ open, onClose }: { open: boolean; onClose: () =
     const banner = (
       <div className="space-y-3">
         {photoReference}
-        <div className="rounded-xl border border-line bg-canvas p-3.5 text-sm">
+        <div className="rounded-xl bg-inset p-3.5 text-sm">
           <p className="eyebrow">
             IA · confianza <span className="nums">{confidence}%</span>
           </p>
@@ -177,7 +177,7 @@ export function LabelScanModal({ open, onClose }: { open: boolean; onClose: () =
     <Modal open={open} onClose={closeAll} title="Nuevo alimento">
       <div className="space-y-4">
         {available === false && (
-          <div className="rounded-xl border border-line bg-canvas p-3.5 text-sm text-ink-soft">
+          <div className="rounded-xl bg-inset p-3.5 text-sm text-ink-soft">
             La lectura automática no está disponible ahora. Puedes cargar la etiqueta como
             referencia y completar los valores manualmente.
           </div>

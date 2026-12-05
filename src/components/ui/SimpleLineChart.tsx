@@ -35,7 +35,7 @@ interface SimpleLineChartProps {
   ) => string;
 }
 
-const AXIS_TICK = { fontSize: 11, fill: '#B5B5B5' };
+const AXIS_TICK = { fontSize: 11, fill: '#86868B' };
 
 export function SimpleLineChart({
   data,
@@ -88,13 +88,13 @@ export function SimpleLineChart({
           cursor={{ stroke: '#FFFFFF', strokeOpacity: 0.2 }}
           contentStyle={{
             borderRadius: 12,
-            border: '1px solid #35433C',
-            background: '#1B241F',
-            color: '#F5F5F5',
+            border: '1px solid #38383A',
+            background: '#1C1C1E',
+            color: '#F5F5F7',
             fontSize: 12,
             boxShadow: '0 24px 60px -24px rgba(0,0,0,0.7)',
           }}
-          labelStyle={{ color: '#B5B5B5' }}
+          labelStyle={{ color: '#A1A1A6' }}
           labelFormatter={(v) => (xFormatter ? xFormatter(String(v)) : String(v))}
           formatter={
             tooltipValueFormatter
@@ -131,7 +131,7 @@ export function SimpleLineChart({
             strokeDasharray={l.dashed ? '5 4' : undefined}
             dot={showDots || data.length < 2 ? { r: 3, fill: l.color } : false}
             unit={tooltipValueFormatter ? undefined : unit}
-            activeDot={{ r: 4, fill: l.color, stroke: '#121A16', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: l.color, stroke: '#000000', strokeWidth: 2 }}
             connectNulls={connectNulls}
             isAnimationActive={false}
           />

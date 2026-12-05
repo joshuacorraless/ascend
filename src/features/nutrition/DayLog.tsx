@@ -97,7 +97,7 @@ export function DayLog({ dateKey }: { dateKey: DateKey }) {
             {entries.length === 0 ? (
               <button
                 onClick={() => repeatLast(meal.id)}
-                className="w-full rounded-xl border border-dashed border-line py-3 text-xs font-medium text-ink-muted transition hover:border-ink-faint hover:text-ink"
+                className="w-full rounded-xl bg-white/[0.06] py-3 text-sm font-medium text-brand-600 transition active:scale-[0.98]"
               >
                 Repetir última
               </button>
