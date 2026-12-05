@@ -206,7 +206,18 @@ export async function analyzeRoutineDocument(
     throw new Error(
       'La respuesta está incompleta. Reintentá con el mismo archivo o con el texto de la rutina.',
     );
-  return parsed.data;
+  // Explicit markers in the document ("Single-Arm", "c/u") win over a reading that missed them.
+  return {
+    ...parsed.data,
+    routines: parsed.data.routines.map((routine) => ({
+      ...routine,
+      exercises: routine.exercises.map((exercise) =>
+        UNILATERAL_PATTERN.test(`${exercise.name} ${exercise.source}`)
+          ? { ...exercise, unilateral: true }
+          : exercise,
+      ),
+    })),
+  };
 }
 
 export function routineDocumentIssues(document: RoutineDocument): string[] {

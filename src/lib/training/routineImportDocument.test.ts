@@ -242,6 +242,18 @@ describe('document routine import', () => {
     expect(fetcher.mock.calls[0]![1]!.body).toBe(fetcher.mock.calls[1]![1]!.body);
   });
 
+  it('marks exercises the document labels as one side at a time even if the reading missed it', async () => {
+    const analysis = reviewFixture();
+    Object.assign(analysis.routines[0]!.exercises[0]!, {
+      name: 'Seated Bicep Curl',
+      source: '2×7–9 (c/u alternating) Seated Bicep Curl',
+      unilateral: false,
+    });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ analysis })));
+    const result = await analyzeRoutineDocument({ text: 'Miércoles' });
+    expect(result.routines[0]!.exercises[0]!.unilateral).toBe(true);
+  });
+
   it('rejects malformed provider output before any routine is saved', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ analysis: { routines: [] } })),
